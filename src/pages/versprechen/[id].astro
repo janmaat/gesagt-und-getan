@@ -1,10 +1,13 @@
 ---
 import Basis from '../../layouts/Basis.astro';
 import Status from '../../components/Status.astro';
+import Teilen from '../../components/Teilen.astro';
+import { landVon } from '../../lib/laender';
+import { PRIMAERQUELLEN } from '../../content.config';
 import { getEntry } from 'astro:content';
 import { versprechen, parteien } from '../../lib/daten';
 import { dip } from '../../lib/offen';
-import { AKKOORD_LABEL, GRUND_LABEL, QUELLE_LABEL, STATUS_ERKLAERUNG, STATUS_LABEL, THEMA_LABEL, datumLang, zitat } from '../../lib/begriffe';
+import { AKKOORD_LABEL, GRUND_LABEL, ZEKERHEID_LABEL, QUELLE_LABEL, STATUS_ERKLAERUNG, STATUS_LABEL, THEMA_LABEL, datumLang, zitat } from '../../lib/begriffe';
 
 export async function getStaticPaths() {
   const vs = await versprechen();
@@ -18,17 +21,26 @@ const name = (id: string) => ps.find((p) => p.id === id)?.data.kort ?? id;
 const programmUrl = `${partei.data.programma.url}#page=${d.programma.pdfPagina ?? (typeof d.programma.pagina === 'number' ? d.programma.pagina + partei.data.programma.paginaVerschuiving : 1)}`;
 const quelleAkkoord = d.bronnen.find((b) => b.soort === 'akkoord');
 const verfahren = d.dip ? dip.vorgaenge[d.dip] : undefined;
+const primaer = d.bronnen.filter((b) => PRIMAERQUELLEN.has(b.soort)).length;
 const einbettCode = `<iframe src="https://gesagtundgetan.de/einbetten/versprechen/${v.id}/" width="360" height="170" style="border:0" loading="lazy" title="Gesagt und getan?"></iframe>`;
 ---
 <Basis titel={`${partei.data.kort}: ${d.titel}`} beschreibung={d.samenvatting}>
-  <p class="meta"><a href={`/parteien/${partei.id}/`}>{partei.data.naam}</a> · <a href={`/themen/${d.thema}/`}>{THEMA_LABEL[d.thema]}</a>{d.kern && <span> · Kernversprechen</span>}</p>
+  <p class="meta"><a href={`/parteien/${partei.id}/`}>{partei.data.naam}</a> · <a href={`/themen/${d.thema}/`}>{THEMA_LABEL[d.thema]}</a>{d.kern && <span> · Kernversprechen</span>}{d.regio.length > 0 && <span> · betrifft {d.regio.map((r, i) => <>{i > 0 && ', '}<a href={`/laender/${r}/`}>{landVon.get(r)?.name}</a></>)}</span>}</p>
   <h1>{partei.data.kort}: {d.titel}</h1>
   <p><Status status={d.status} voorstel={d.statusVoorstel} /></p>
   {d.status === 'onderzoek' && (
     <p class="hinweis">Dieses Versprechen wird noch geprüft. Der Vorschlag „{STATUS_LABEL[d.statusVoorstel!]}“ ist ein Entwurf; darüber entscheidet ein Mensch, und die Partei kann vorher Stellung nehmen.</p>
   )}
   <p class="einleitung">{d.samenvatting}</p>
-  <p class="klein">{STATUS_ERKLAERUNG[d.statusVoorstel ?? d.status]} Wir messen am Wahlprogramm, nicht am Koalitionsvertrag. Stand: {datumLang(d.bijgewerkt)}.</p>
+  <p class="klein">{STATUS_ERKLAERUNG[d.statusVoorstel ?? d.status]} Wir messen am Wahlprogramm, nicht am Koalitionsvertrag.</p>
+  <ul class="klein">
+    <li>Stand: {datumLang(d.bijgewerkt)}</li>
+    <li>{primaer} {primaer === 1 ? 'Primärquelle' : 'Primärquellen'}</li>
+    {d.waaromAnders && <li>Warum anders: {GRUND_LABEL[d.waaromAnders.reden]}{d.waaromAnders.zekerheid && ` (${ZEKERHEID_LABEL[d.waaromAnders.zekerheid]})`}</li>}
+    <li>Stellungnahme {partei.data.kort}: {d.reactie.soort === 'reactie' ? `erhalten am ${datumLang(d.reactie.datum)}` : d.reactie.soort === 'geen-reactie' ? `angefragt am ${datumLang(d.reactie.gevraagd)}, keine Antwort` : 'noch nicht angefragt'}</li>
+    <li><a href="/finanzierung/">Wer uns bezahlt</a></li>
+  </ul>
+  <Teilen titel={`${partei.data.kort}: ${d.titel}`} pfad={Astro.url.pathname} />
 
   <h2>Was steht im Wahlprogramm?</h2>
   <blockquote>{zitat(d.citaat)}</blockquote>
@@ -71,6 +83,8 @@ const einbettCode = `<iframe src="https://gesagtundgetan.de/einbetten/verspreche
     <>
       <h2>Warum anders?</h2>
       <p><strong>{GRUND_LABEL[d.waaromAnders.reden]}.</strong> {d.waaromAnders.bron} {d.waaromAnders.url && <a href={d.waaromAnders.url}>Quelle</a>}</p>
+      {d.waaromAnders.zekerheid && <p class="klein">Wie sicher dieser Grund ist: {ZEKERHEID_LABEL[d.waaromAnders.zekerheid]}.</p>}
+      {d.waaromAnders.toelichting && <p>{d.waaromAnders.toelichting}</p>}
     </>
   )}
 
@@ -114,8 +128,11 @@ const einbettCode = `<iframe src="https://gesagtundgetan.de/einbetten/verspreche
 
   {d.geschiedenis.length > 0 && (
     <>
-      <h2>Verlauf</h2>
-      <ul>{d.geschiedenis.map((g) => <li>{datumLang(g.datum)}: {STATUS_LABEL[g.van]} → {STATUS_LABEL[g.naar]} ({g.bron})</li>)}</ul>
+      <h2>Verlauf dieser Bewertung</h2>
+      <div class="tabelle"><table>
+        <thead><tr><th>Datum</th><th>Status</th><th>Begründung</th></tr></thead>
+        <tbody>{d.geschiedenis.map((g) => <tr><td class="nowrap">{datumLang(g.datum)}</td><td>{STATUS_LABEL[g.van]} → {STATUS_LABEL[g.naar]}</td><td>{g.bron}{g.toelichting && ` ${g.toelichting}`}</td></tr>)}</tbody>
+      </table></div>
     </>
   )}
   <details>
@@ -123,5 +140,11 @@ const einbettCode = `<iframe src="https://gesagtundgetan.de/einbetten/verspreche
     <p class="klein">Der Kasten zeigt immer den aktuellen Status und verlinkt auf die Quellen. Er setzt keine Cookies.</p>
     <pre class="code"><code>{einbettCode}</code></pre>
   </details>
+  <h2>Weiterlesen</h2>
+  <ul>
+    <li><a href={`/parteien/${partei.id}/`}>Alle Versprechen von {partei.data.kort}</a></li>
+    <li><a href={`/themen/${d.thema}/`}>Alle Versprechen zum Thema {THEMA_LABEL[d.thema]}</a></li>
+    {d.regio.map((r) => <li><a href={`/laender/${r}/`}>{landVon.get(r)?.name}</a></li>)}
+  </ul>
   <p class="klein">Fehler gefunden? <a href="/kontakt/">Schreiben Sie uns</a>. Korrekturen stehen auf der Seite <a href="/korrekturen/">Korrekturen</a>.</p>
 </Basis>

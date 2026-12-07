@@ -1,7 +1,7 @@
 ---
 import Basis from '../layouts/Basis.astro';
 import { parteien, versprechen, zaehle } from '../lib/daten';
-import { GRUND_LABEL, STATUS_ERKLAERUNG, STATUS_LABEL, STATUS_REIHENFOLGE } from '../lib/begriffe';
+import { GRUND_LABEL, STATUS_ERKLAERUNG, STATUS_LABEL, STATUS_REIHENFOLGE, URTEIL_LABEL } from '../lib/begriffe';
 const ps = await parteien();
 const vs = await versprechen();
 const sichtbareStatus = STATUS_REIHENFOLGE.filter((s) => s !== 'onderzoek');
@@ -46,6 +46,22 @@ const sichtbareStatus = STATUS_REIHENFOLGE.filter((s) => s !== 'onderzoek');
 
   <h2 id="ebenen">Bund, Länder und EU</h2>
   <p>Manches kann der Bund nicht allein entscheiden. Liegt die Zuständigkeit bei den Ländern, bewerten wir, was der Bund getan hat, und sagen dazu, dass die Länder zuständig sind. Kann ein Versprechen nur in der EU umgesetzt werden, zählt ein Vorschlag der Europäischen Kommission, wenn die Bundesregierung ihn unterstützt.</p>
+
+  <h2 id="zahlen-regel">Wann wir Prozent nennen</h2>
+  <p>Prozent nennen wir erst, wenn mindestens die Hälfte der ausgewählten Versprechen bewertet ist, und für eine Partei erst ab zehn bewerteten Versprechen. Vorher nennen wir nur Anzahlen. Sonst würde ein einziger Fall wie ein Trend aussehen.</p>
+  <p>Wir teilen die Status in zwei Gruppen. <strong>Endstand</strong>: Umgesetzt, Teilweise umgesetzt, Aufgegeben, Nicht vereinbart. <strong>Noch nicht fertig</strong>: In Arbeit, Stockt. Ein Zwischenstand zählt nie als Erfolg oder Misserfolg. „Noch offen“ ist kein siebter Status: Es sind Versprechen, die wir ausgewählt haben und noch prüfen. Wir veröffentlichen nur ihre Anzahl.</p>
+
+  <h2 id="laender">Nach Bundesland</h2>
+  <p>Ein Versprechen ordnen wir einem Land nur zu, wenn das Wahlprogramm das Land oder einen Ort darin nennt oder wenn die Maßnahme nach amtlichen Quellen vor allem dort wirkt. Die Abgeordneten je Land stammen aus den offenen Daten des Bundestags, die Stimmen im Bundesrat aus Artikel 51 des Grundgesetzes. Welche Parteien in einem Land regieren, pflegen wir nicht selbst, sondern verlinken die Übersicht des Bundesrats.</p>
+
+  <h2 id="stimmt-das">Stimmt das?</h2>
+  <p>Wir prüfen Behauptungen aus Interviews, Reden, dem Bundestag und den Wahlprogrammen. Für jede Partei nehmen wir aus denselben Sendungen gleich viele Behauptungen, und zwar nur solche, die man mit Daten prüfen kann. Zahlen kommen aus amtlichen Quellen (vor allem Destatis), von Instituten oder aus der Wissenschaft, immer mit Link. Es gibt fünf Urteile: {Object.values(URTEIL_LABEL).join(', ')}. Die Person oder Partei kann vor der Veröffentlichung Stellung nehmen.</p>
+
+  <h2 id="quiz">Quiz „Wer hat das gesagt?“</h2>
+  <p>Das Quiz nutzt nur wörtliche Zitate aus Wahlprogrammen, die wir veröffentlicht haben. Ausgeschlossen sind Zitate, die eine Partei oder eine führende Person nennen, und Zitate unter 40 Zeichen. Jede Partei ist ungefähr gleich oft die richtige Antwort. Das Ergebnis sieht nur die Person, die spielt; wir zählen nichts.</p>
+
+  <h2 id="rechner">Rechner</h2>
+  <p>Der <a href="/rechner/sitzverteilung/">Sitzrechner</a> rechnet nach dem Bundeswahlgesetz von 2023 mit dem Verfahren Sainte-Laguë/Schepers. Bei jedem Bauen der Seite prüfen wir, dass er mit den amtlichen Stimmen der Wahl 2025 genau die amtliche Sitzverteilung ergibt. Der <a href="/rechner/mehrheiten/">Mehrheitsrechner</a> zählt nur Sitze und Stimmen und sagt nicht voraus, wer mit wem zusammenarbeitet.</p>
 
   <h2 id="keine-rangliste">Keine Rangliste</h2>
   <p>Wir vergeben keine Noten und vergleichen Parteien nicht in einer Rangliste. Wir nennen nur Anzahlen mit Link zu jedem Fall.</p>

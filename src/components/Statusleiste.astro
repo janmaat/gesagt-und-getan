@@ -1,0 +1,53 @@
+---
+/**
+ * Stand in drei Gruppen wie bei Beloftewijzer: Endstand, Noch nicht fertig, Noch offen.
+ * Jede Zahl verlinkt auf die gefilterte Liste. Keine Prozent, außer die Regel in auswertung.ts erlaubt es.
+ */
+import { STATUS_LABEL } from '../lib/begriffe';
+import { ENDSTAND, NOCH_NICHT_FERTIG, prozent, prozentErlaubt, type Stand } from '../lib/auswertung';
+interface Props {
+  s: Stand;
+  /** Zusätzliche Filter für den Link, z. B. „partei=spd“. */
+  filter?: string;
+  /** Mindestzahl bewerteter Versprechen für Prozentangaben. */
+  mindestens?: number;
+}
+const { s, filter = '', mindestens = 10 } = Astro.props;
+const link = (status: string) => `/versprechen/?${filter ? `${filter}&` : ''}status=${status}`;
+const gesamt = s.bewertet + s.offen;
+const breite = (n: number) => `width:${gesamt ? (n / gesamt) * 100 : 0}%`;
+const mitProzent = prozentErlaubt(s, mindestens);
+---
+{gesamt === 0 ? (
+  <p class="leise">Noch nichts zu zählen.</p>
+) : (
+  <div class="statusleiste">
+    <div class="leiste" role="img" aria-label={`${s.bewertet} bewertet, ${s.offen} noch offen`}>
+      {[...ENDSTAND, ...NOCH_NICHT_FERTIG].map((k) => (s.status[k] ? <span class={`f-${k}`} style={breite(s.status[k])} /> : null))}
+      {s.offen > 0 && <span class="f-onderzoek" style={breite(s.offen)} />}
+    </div>
+    <div class="gruppen">
+      <div>
+        <h3>Endstand</h3>
+        <ul>
+          {ENDSTAND.map((k) => (
+            <li><span class={`punkt punkt-${k}`} aria-hidden="true" />{s.status[k] ? <a href={link(k)}>{STATUS_LABEL[k]}</a> : STATUS_LABEL[k]}: {s.status[k] ?? 0}{mitProzent && s.status[k] ? <span class="leise"> ({prozent(s.status[k], s.bewertet)})</span> : null}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3>Noch nicht fertig</h3>
+        <ul>
+          {NOCH_NICHT_FERTIG.map((k) => (
+            <li><span class={`punkt punkt-${k}`} aria-hidden="true" />{s.status[k] ? <a href={link(k)}>{STATUS_LABEL[k]}</a> : STATUS_LABEL[k]}: {s.status[k] ?? 0}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3>Noch offen</h3>
+        <ul><li><span class="punkt punkt-onderzoek" aria-hidden="true" />In Prüfung: {s.offen}</li></ul>
+      </div>
+    </div>
+    <p class="klein">„Noch nicht fertig“ zählt weder als Erfolg noch als Misserfolg. „Noch offen“ sind Versprechen, die wir ausgewählt haben, aber noch prüfen; sie stehen noch nicht auf der Seite. {mitProzent ? '' : 'Prozent nennen wir erst, wenn genug bewertet ist. '}<a href="/methode/#zahlen-regel">Warum?</a></p>
+  </div>
+)}

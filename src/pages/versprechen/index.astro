@@ -2,11 +2,14 @@
 import Basis from '../../layouts/Basis.astro';
 import Karte from '../../components/Karte.astro';
 import { parteien, versprechen } from '../../lib/daten';
-import { STATUS_LABEL, STATUS_REIHENFOLGE, THEMA_LABEL } from '../../lib/begriffe';
+import { GRUND_LABEL, STATUS_LABEL, STATUS_REIHENFOLGE, THEMA_LABEL } from '../../lib/begriffe';
+import { LAENDER } from '../../lib/laender';
 const ps = await parteien();
 const vs = await versprechen();
 const parteiVon = new Map(ps.map((p) => [p.id, p]));
 const themen = [...new Set(vs.map((v) => v.data.thema))];
+const gruende = [...new Set(vs.flatMap((v) => (v.data.waaromAnders ? [v.data.waaromAnders.reden] : [])))];
+const laender = LAENDER.filter((l) => vs.some((v) => v.data.regio.includes(l.id)));
 ---
 <Basis titel="Alle Versprechen">
   <h1>Alle Versprechen</h1>
@@ -25,6 +28,16 @@ const themen = [...new Set(vs.map((v) => v.data.thema))];
         <label>Thema
           <select name="thema"><option value="">Alle</option>{themen.map((t) => <option value={t}>{THEMA_LABEL[t]}</option>)}</select>
         </label>
+        {gruende.length > 0 && (
+          <label>Warum anders?
+            <select name="grund"><option value="">Jeder Grund</option>{gruende.map((g) => <option value={g}>{GRUND_LABEL[g]}</option>)}</select>
+          </label>
+        )}
+        {laender.length > 0 && (
+          <label>Bundesland
+            <select name="land"><option value="">Ganz Deutschland</option>{laender.map((l) => <option value={l.id}>{l.name}</option>)}</select>
+          </label>
+        )}
         <label>Nur Kernversprechen
           <select name="kern"><option value="">Nein</option><option value="ja">Ja</option></select>
         </label>
@@ -32,9 +45,10 @@ const themen = [...new Set(vs.map((v) => v.data.thema))];
       <p class="leise" id="anzahl" aria-live="polite">{vs.length} Versprechen</p>
       <ul class="karten" id="liste">
         {vs.map((v) => (
-          <Karte v={v} partei={parteiVon.get(v.data.partij.id)} daten={{ 'data-partei': v.data.partij.id, 'data-status': v.data.status, 'data-thema': v.data.thema, 'data-kern': v.data.kern ? 'ja' : '' }} />
+          <Karte v={v} partei={parteiVon.get(v.data.partij.id)} daten={{ 'data-partei': v.data.partij.id, 'data-status': v.data.status, 'data-thema': v.data.thema, 'data-kern': v.data.kern ? 'ja' : '', 'data-grund': v.data.waaromAnders?.reden ?? '', 'data-land': v.data.regio.join(' ') }} />
         ))}
       </ul>
+      <p class="leise" id="leer" hidden>Keine Versprechen mit diesen Filtern. <a href="/versprechen/">Filter zurücksetzen</a></p>
     </>
   )}
 </Basis>
@@ -46,17 +60,19 @@ const themen = [...new Set(vs.map((v) => v.data.thema))];
   if (form && liste && anzahl) {
     const params = new URLSearchParams(location.search);
     for (const el of Array.from(form.elements) as HTMLSelectElement[]) {
-      if (params.has(el.name)) el.value = params.get(el.name) ?? '';
+      if (el.name && params.has(el.name)) el.value = params.get(el.name) ?? '';
     }
     const anwenden = () => {
       const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
       let n = 0;
       for (const item of Array.from(liste.children) as HTMLElement[]) {
-        const passt = Object.entries(f).every(([k, wert]) => !wert || item.dataset[k] === wert);
+        const passt = Object.entries(f).every(([k, wert]) => !wert || (k === 'land' ? (item.dataset.land ?? '').split(' ').includes(wert) : item.dataset[k] === wert));
         item.hidden = !passt;
         if (passt) n++;
       }
-      anzahl.textContent = `${n} Versprechen`;
+      anzahl.textContent = n === liste.children.length ? `${n} Versprechen` : `${n} von ${liste.children.length} Versprechen`;
+      const leer = document.getElementById('leer');
+      if (leer) leer.hidden = n > 0;
       const q = new URLSearchParams(Object.entries(f).filter(([, w]) => w));
       history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
     };

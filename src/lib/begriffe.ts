@@ -42,6 +42,40 @@ export const GRUND_LABEL: Record<string, string> = {
   onbekend: 'Unbekannt',
 };
 
+/** „Stimmt das?“ – Urteile über Behauptungen. */
+export const URTEIL_LABEL: Record<string, string> = {
+  klopt: 'Stimmt',
+  grotendeels: 'Stimmt größtenteils',
+  half: 'Halb wahr',
+  kloptniet: 'Stimmt nicht',
+  nietcontroleerbaar: 'Nicht überprüfbar',
+};
+
+export const URTEIL_ERKLAERUNG: Record<string, string> = {
+  klopt: 'Die Behauptung ist richtig und lässt nichts Wichtiges weg.',
+  grotendeels: 'Im Kern richtig, aber eine Zahl oder ein Zusammenhang fehlt oder ist ungenau.',
+  half: 'Ein Teil stimmt, ein anderer Teil nicht, oder der Zusammenhang ändert die Aussage.',
+  kloptniet: 'Die Behauptung widerspricht den verfügbaren Daten.',
+  nietcontroleerbaar: 'Es gibt keine verlässlichen Daten, um die Behauptung zu prüfen.',
+};
+
+export const URTEIL_REIHENFOLGE = ['klopt', 'grotendeels', 'half', 'kloptniet', 'nietcontroleerbaar'] as const;
+
+export const KONTEXT_LABEL: Record<string, string> = {
+  interview: 'Interview',
+  programm: 'Wahlprogramm',
+  rede: 'Rede',
+  plenum: 'Bundestag',
+  pressemitteilung: 'Pressemitteilung',
+  socialmedia: 'Soziale Medien',
+};
+
+export const ZEKERHEID_LABEL: Record<string, string> = {
+  bevestigd: 'belegt',
+  aannemelijk: 'wahrscheinlich',
+  onbekend: 'unklar',
+};
+
 export const AKKOORD_LABEL: Record<string, string> = {
   ja: 'Übernommen',
   aangepast: 'Geändert',

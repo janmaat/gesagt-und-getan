@@ -1,0 +1,26 @@
+---
+/** Teilen ohne Knöpfe von Dritten: nur normale Links, nichts wird beim Laden übertragen. */
+interface Props { titel: string; pfad: string }
+const { titel, pfad } = Astro.props;
+const url = new URL(pfad, Astro.site).toString();
+const text = encodeURIComponent(`${titel} – ${url}`);
+---
+<div class="teilen" aria-label="Teilen">
+  <span class="leise">Teilen:</span>
+  <a href={`https://wa.me/?text=${text}`} rel="noopener">WhatsApp</a>
+  <a href={`mailto:?subject=${encodeURIComponent(titel)}&body=${text}`}>E-Mail</a>
+  <a href={`https://bsky.app/intent/compose?text=${text}`} rel="noopener">Bluesky</a>
+  <button type="button" class="knopf knopf-leise" data-kopieren={url}>Link kopieren</button>
+</div>
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-kopieren]')) {
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.kopieren ?? location.href);
+        b.textContent = 'Link kopiert';
+      } catch {
+        b.textContent = 'Kopieren nicht möglich';
+      }
+    });
+  }
+</script>

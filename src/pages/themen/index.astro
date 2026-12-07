@@ -7,10 +7,12 @@ const vs = await versprechen();
 ---
 <Basis titel="Themen">
   <h1>Themen</h1>
-  <ul>
+  <p>Alle Versprechen, nach Thema geordnet. Ein Versprechen steht unter genau einem Thema.</p>
+  <ul class="kacheln">
     {THEMEN.map((t) => {
-      const n = vs.filter((v) => v.data.thema === t).length;
-      return <li><a href={`/themen/${t}/`}>{THEMA_LABEL[t]}</a> <span class="leise">({n})</span></li>;
+      const e = vs.filter((v) => v.data.thema === t);
+      const parteienZahl = new Set(e.map((v) => v.data.partij.id)).size;
+      return <li><a href={`/themen/${t}/`}><strong>{THEMA_LABEL[t]}</strong></a><span class="klein" style="display:block">{e.length === 0 ? 'noch keine Versprechen' : `${e.length} Versprechen von ${parteienZahl} ${parteienZahl === 1 ? 'Partei' : 'Parteien'}`}</span></li>;
     })}
   </ul>
 </Basis>

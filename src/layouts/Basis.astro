@@ -16,9 +16,12 @@ const pfad = Astro.url.pathname;
 const navi = [
   { href: '/versprechen/', text: 'Versprechen' },
   { href: '/parteien/', text: 'Parteien' },
+  { href: '/regierung/', text: 'Regierung' },
   { href: '/themen/', text: 'Themen' },
+  { href: '/laender/', text: 'Länder' },
   { href: '/abstimmungen/', text: 'Abstimmungen' },
-  { href: '/diese-woche/', text: 'Diese Woche' },
+  { href: '/stimmt-das/', text: 'Stimmt das?' },
+  { href: '/rechner/', text: 'Rechner' },
   { href: '/methode/', text: 'So arbeiten wir' },
   { href: '/suche/', text: 'Suche' },
 ];
@@ -69,7 +72,12 @@ const navi = [
         <p>Gesagt und getan? ist unabhängig und gehört zu keiner Partei. Zu jeder Bewertung steht die Quelle.</p>
         <ul class="fuss-links">
           <li><a href="/aktuell/">Aktuell</a></li>
+          <li><a href="/aenderungen/">Was hat sich geändert?</a></li>
+          <li><a href="/bald-entschieden/">Bald entschieden</a></li>
+          <li><a href="/diese-woche/">Diese Woche im Bundestag</a></li>
           <li><a href="/regierung/merz/">Regierung Merz</a></li>
+          <li><a href="/parteien/vergleich/">Parteien nebeneinander</a></li>
+          <li><a href="/wer-hat-das-gesagt/">Wer hat das gesagt?</a></li>
           <li><a href="/sagen-und-abstimmen/">Sagen und Abstimmen</a></li>
           <li><a href="/abgeordnete/">Abgeordnete</a></li>
           <li><a href="/erklaert/">Einfach erklärt</a></li>

@@ -1,0 +1,37 @@
+---
+import Basis from '../layouts/Basis.astro';
+import { parteien, versprechen } from '../lib/daten';
+import { wechsel } from '../lib/auswertung';
+import { STATUS_LABEL, datumLang } from '../lib/begriffe';
+const ps = await parteien();
+const kurz = new Map(ps.map((p) => [p.id, p.data.kort]));
+const vs = await versprechen();
+const alle = wechsel(vs);
+const monate = [...new Set(alle.map((w) => w.datum.slice(0, 7)))];
+const MONAT = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const monatName = (m: string) => `${MONAT[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+---
+<Basis titel="Was hat sich geändert?">
+  <h1>Was hat sich geändert?</h1>
+  <p class="einleitung">Jede Änderung eines Status, neueste zuerst, mit Datum und Begründung. Eine frühere Bewertung verschwindet nie: Sie steht auch auf der Seite des Versprechens.</p>
+  {alle.length === 0 ? <p>Noch keine Änderungen. Bewertungen, die zum ersten Mal erscheinen, stehen unter <a href="/aktuell/">Aktuell</a>.</p> : monate.map((m) => (
+    <section>
+      <h2>{monatName(m)}</h2>
+      <div class="tabelle"><table>
+        <thead><tr><th>Datum</th><th>Versprechen</th><th>vorher</th><th>jetzt</th><th>Begründung</th></tr></thead>
+        <tbody>
+          {alle.filter((w) => w.datum.startsWith(m)).map((w) => (
+            <tr>
+              <td class="nowrap">{datumLang(w.datum)}</td>
+              <td>{kurz.get(w.v.data.partij.id)}: <a href={`/versprechen/${w.v.id}/`}>{w.v.data.titel}</a></td>
+              <td><span class={`status status-${w.van}`}>{STATUS_LABEL[w.van]}</span></td>
+              <td><span class={`status status-${w.naar}`}>{STATUS_LABEL[w.naar]}</span></td>
+              <td>{w.bron}{w.toelichting && <span class="klein"> {w.toelichting}</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+    </section>
+  ))}
+  <p class="klein">Als RSS-Feed: <a href="/feed.xml">/feed.xml</a>. Fehlerkorrekturen stehen gesondert unter <a href="/korrekturen/">Korrekturen</a>.</p>
+</Basis>

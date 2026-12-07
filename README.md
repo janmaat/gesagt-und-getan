@@ -84,7 +84,18 @@ Duitse uitbreidingen:
 - Impressum, Datenschutz, Über uns en Kontakt hebben lege velden: vul `src/lib/betreiber.ts` in en laat de teksten juridisch nakijken vóór livegang.
 - Per partij staat in `src/content/kernkandidaten/` de uitkomst van de kernregel uit het onderzoek (citaat + pagina). Alleen zichtbaar in de voorbeeldbuild, als werklijst.
 - Gebouwd uit fase 2: Abstimmungen, Abgeordnete, Diese Woche im Bundestag, Aktuell, Regierung Merz, Sagen und Abstimmen, Einfach erklärt, DIP-verloop op beloftepagina's, insluiten, RSS-feed (`/feed.xml`).
-- Nog niet: Stimmt das? (factchecks), Positionen erklärt, Nach Bundesland, Steckbrief, Rechner, Quiz.
+- Gebouwd uit fase 3 (naar het voorbeeld van Beloftewijzer):
+  - **Faktenkarte** per partij (`src/components/Faktenkarte.astro`), "Was denken Sie?"-raadwidget, beloftes per thema, en `/parteien/<id>/gesagt-und-getan/` (alles op één pagina);
+  - **Alle Parteien nebeneinander** (`/parteien/vergleich/`), zonder ranglijst;
+  - **Statusleiste** met de groepen Endstand / Noch nicht fertig / Noch offen (`src/components/Statusleiste.astro`, regels in `src/lib/auswertung.ts`: procenten pas vanaf de helft beoordeeld en ≥ 10 per partij);
+  - **Regierung Merz** met secties per status, per coalitiepartij, redenen, per thema, oppositie en "Kürzlich entschieden";
+  - **Nach Bundesland** (`/laender/`, `/laender/<id>/`): beloftes via `regio` (nu gevalideerd tegen `src/lib/laender.ts`), Abgeordnete per land, Bundesrat-stemmen;
+  - **Rechner**: zetelverdeling Bundestag (Sainte-Laguë/Schepers, wet van 2023; de build faalt als de uitslag 2025 niet exact 164/152/120/85/64/44/1 oplevert) en meerderheden in Bundestag en Bundesrat;
+  - **Wer hat das gesagt?**-quiz (`src/lib/quiz.ts`), start pas bij ≥ 20 citaten van ≥ 3 partijen;
+  - **Stimmt das?** (collectie `src/content/pruefungen/`, vijf oordelen, ook met `freigabe`), nog zonder inhoud;
+  - **Was hat sich geändert?** (`/aenderungen/`) en **Bald entschieden** (`/bald-entschieden/`);
+  - filters op reden en Bundesland, deel-links zonder scripts van derden, herschreven startpagina.
+- Nog niet: Positionen erklärt, Interviews, Beleid door de jaren, e-mail volgen.
 
 ## Licentie
 

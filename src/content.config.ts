@@ -7,6 +7,7 @@
  */
 import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { LAENDER_IDS } from './lib/laender';
 
 /** YAML liest 2026-11-14 als Datum; wir speichern es als Text JJJJ-MM-TT. */
 const isoDatum = z.preprocess(
@@ -187,7 +188,8 @@ const versprechen = defineCollection({
         .default(null),
       toelichting: z.string().min(1),
       ebene: z.enum(['bund', 'laender', 'eu', 'gemischt']).default('bund'),
-      regio: z.array(z.string()).default([]),
+      /** Länder, die das Versprechen besonders betrifft (IDs aus src/lib/laender.ts). */
+      regio: z.array(z.enum(LAENDER_IDS)).default([]),
       kern: z.boolean(),
       kernReden: z.string().nullable().default(null),
       dip: z.string().optional(),
@@ -306,4 +308,47 @@ const kernkandidaten = defineCollection({
   }),
 });
 
-export const collections = { parteien, versprechen, begriffe, korrekturen, kernkandidaten };
+export const URTEILE = ['klopt', 'grotendeels', 'half', 'kloptniet', 'nietcontroleerbaar'] as const;
+
+/**
+ * „Stimmt das?“: geprüfte Behauptungen aus Interviews, Reden und Wahlprogrammen.
+ * Wie bei Versprechen: wörtliches Zitat, Quelle, menschliche Freigabe.
+ */
+const pruefungen = defineCollection({
+  loader: glob({ pattern: '**/*.yaml', base: './src/content/pruefungen' }),
+  schema: z
+    .object({
+      behauptung: z.string().min(1),
+      partij: reference('parteien').optional(),
+      person: z.string().min(1),
+      kontext: z.object({
+        soort: z.enum(['interview', 'programm', 'rede', 'plenum', 'pressemitteilung', 'socialmedia']),
+        titel: z.string().min(1),
+        url: z.string().url(),
+        datum: isoDatum,
+        /** Zeitmarke im Video oder Seite im Programm. */
+        stelle: z.string().optional(),
+      }),
+      thema: z.enum(THEMEN),
+      urteil: z.enum(URTEILE),
+      kurz: z.string().min(1),
+      erklaerung: z.string().min(1),
+      bronnen: z.array(quelle).min(1),
+      reactie: z
+        .discriminatedUnion('soort', [
+          z.object({ soort: z.literal('reactie'), tekst: z.string().min(1), datum: isoDatum, afzender: z.string().min(1) }),
+          z.object({ soort: z.literal('geen-reactie'), gevraagd: isoDatum }),
+          z.object({ soort: z.literal('nog-niet-gevraagd') }),
+        ])
+        .default({ soort: 'nog-niet-gevraagd' }),
+      freigabe: z.object({ door: z.string().min(1), datum: isoDatum }).nullable().default(null),
+      bijgewerkt: isoDatum,
+    })
+    .superRefine((v, ctx) => {
+      if (v.urteil !== 'nietcontroleerbaar' && !v.bronnen.some((b) => PRIMAERQUELLEN.has(b.soort) || b.soort === 'institut' || b.soort === 'wetenschap')) {
+        ctx.addIssue({ code: 'custom', message: 'Ein Urteil braucht mindestens eine Primärquelle, ein Institut oder eine wissenschaftliche Quelle' });
+      }
+    }),
+});
+
+export const collections = { parteien, versprechen, begriffe, korrekturen, kernkandidaten, pruefungen };

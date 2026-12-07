@@ -1,6 +1,6 @@
 ---
 import Status from './Status.astro';
-import { THEMA_LABEL } from '../lib/begriffe';
+import { GRUND_LABEL, THEMA_LABEL } from '../lib/begriffe';
 import type { Versprechen, Partei } from '../lib/daten';
 interface Props { v: Versprechen; partei?: Partei; daten?: Record<string, string> }
 const { v, partei, daten = {} } = Astro.props;
@@ -14,4 +14,5 @@ const { v, partei, daten = {} } = Astro.props;
   </div>
   <h3><a href={`/versprechen/${v.id}/`}>{v.data.titel}</a></h3>
   <p>{v.data.samenvatting}</p>
+  {v.data.waaromAnders && <p class="klein">Warum anders: {GRUND_LABEL[v.data.waaromAnders.reden]}</p>}
 </li>

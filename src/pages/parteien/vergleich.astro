@@ -1,0 +1,58 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import { parteien, versprechen } from '../../lib/daten';
+import { offeneJePartei, stand, BEWERTET } from '../../lib/auswertung';
+import { pruefungen } from '../../lib/pruefungen';
+import { STATUS_LABEL, URTEIL_LABEL, URTEIL_REIHENFOLGE } from '../../lib/begriffe';
+const ps = await parteien();
+const vs = await versprechen();
+const offen = await offeneJePartei();
+const checks = await pruefungen();
+const zeilen = ps.map((p) => {
+  const e = vs.filter((v) => v.data.partij.id === p.id);
+  const ab = e.flatMap((v) => v.data.stemmingen).filter((s) => s.richting !== 'onduidelijk');
+  return { p, s: stand(e, offen.get(p.id) ?? 0), ab, c: checks.filter((c) => c.data.partij?.id === p.id) };
+});
+---
+<Basis titel="Alle Parteien nebeneinander" breit>
+  <h1>Alle Parteien nebeneinander</h1>
+  <p class="einleitung">Die Faktenkarten aller Parteien in einer Tabelle. Reihenfolge: Sitze bei der Wahl 2025.</p>
+  <p class="hinweis">Das ist keine Rangliste. Regierungsparteien können mehr umsetzen als die Opposition, und die Parteien haben unterschiedlich viele prüfbare Versprechen. Vergleichen Sie Zahlen nur mit Blick auf die einzelnen Fälle.</p>
+
+  <h2>Versprechen</h2>
+  <div class="tabelle"><table>
+    <thead><tr><th>Partei</th><th>Rolle</th><th>bewertet</th>{BEWERTET.map((k) => <th>{STATUS_LABEL[k]}</th>)}<th>in Prüfung</th></tr></thead>
+    <tbody>
+      {zeilen.map(({ p, s }) => (
+        <tr>
+          <td><a href={`/parteien/${p.id}/`}>{p.data.kort}</a></td>
+          <td>{p.data.regering ? 'Regierung' : 'Opposition'}</td>
+          <td>{s.bewertet}</td>
+          {BEWERTET.map((k) => <td>{s.status[k] ? <a href={`/versprechen/?partei=${p.id}&status=${k}`}>{s.status[k]}</a> : 0}</td>)}
+          <td>{s.offen}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+
+  <h2>Sagen und Abstimmen</h2>
+  <div class="tabelle"><table>
+    <thead><tr><th>Partei</th><th>gezählte Abstimmungen</th><th>wie versprochen</th><th>anders als versprochen</th></tr></thead>
+    <tbody>
+      {zeilen.map(({ p, ab }) => (
+        <tr><td>{p.data.kort}</td><td>{ab.length}</td><td>{ab.filter((s) => s.richting === 'voor').length}</td><td>{ab.filter((s) => s.richting === 'tegen').length}</td></tr>
+      ))}
+    </tbody>
+  </table></div>
+
+  <h2>Stimmt das?</h2>
+  <div class="tabelle"><table>
+    <thead><tr><th>Partei</th><th>geprüft</th>{URTEIL_REIHENFOLGE.map((u) => <th>{URTEIL_LABEL[u]}</th>)}</tr></thead>
+    <tbody>
+      {zeilen.map(({ p, c }) => (
+        <tr><td>{p.data.kort}</td><td>{c.length}</td>{URTEIL_REIHENFOLGE.map((u) => <td>{c.filter((x) => x.data.urteil === u).length}</td>)}</tr>
+      ))}
+    </tbody>
+  </table></div>
+  <p class="klein">Diese Daten dürfen Sie übernehmen (CC BY 4.0): <a href="/daten/">Offene Daten</a>.</p>
+</Basis>

@@ -1,57 +1,105 @@
 ---
 import Basis from '../layouts/Basis.astro';
 import Karte from '../components/Karte.astro';
-import { parteien, versprechen, zaehle } from '../lib/daten';
-import { STATUS_LABEL, STATUS_REIHENFOLGE } from '../lib/begriffe';
+import Statusleiste from '../components/Statusleiste.astro';
+import { parteien, versprechen } from '../lib/daten';
+import { offeneJePartei, stand, prozent, prozentErlaubt, wechsel } from '../lib/auswertung';
+import { tagesordnung, isoAusDeutsch } from '../lib/offen';
+import { STATUS_LABEL, THEMA_LABEL, datumLang } from '../lib/begriffe';
+import { THEMEN } from '../content.config';
 const ps = await parteien();
 const vs = await versprechen();
 const parteiVon = new Map(ps.map((p) => [p.id, p]));
-const zahlen = zaehle(vs);
+const offen = await offeneJePartei();
+const regierung = ps.filter((p) => p.data.regering);
+const vsReg = vs.filter((v) => regierung.some((p) => p.id === v.data.partij.id));
+const sReg = stand(vsReg, regierung.reduce((n, p) => n + (offen.get(p.id) ?? 0), 0));
+const ersteKern = regierung.map((p) => ({ p, v: vs.find((v) => v.data.partij.id === p.id && v.data.kern) }));
+const letzte = wechsel(vs).slice(0, 5);
+const naechste = tagesordnung.sitzungen[0];
 ---
 <Basis titel="Startseite">
   <h1>Gesagt und getan?</h1>
   <p class="einleitung">Wir vergleichen, was die Parteien im Bundestag vor der Wahl versprochen haben, mit dem, was im Koalitionsvertrag steht und was danach beschlossen wurde – für alle Fraktionen nach denselben Regeln und immer mit Quelle.</p>
-  <p><a href="/methode/">So arbeiten wir</a> · <a href="/finanzierung/">Wer uns bezahlt</a> · <a href="/regierung/merz/">Was hat die Regierung erreicht?</a></p>
 
-  <h2>Stand der Versprechen</h2>
-  {vs.length === 0 ? (
-    <p class="hinweis">Noch keine Versprechen veröffentlicht. Wir veröffentlichen die Kernversprechen aller Parteien gleichzeitig, sobald jedes geprüft ist und die Parteien Stellung nehmen konnten.</p>
-  ) : (
-    <ul>
-      {STATUS_REIHENFOLGE.filter((s) => zahlen[s]).map((s) => (
-        <li><a href={`/versprechen/?status=${s}`}>{STATUS_LABEL[s]}</a>: {zahlen[s]} von {vs.length}</li>
-      ))}
-    </ul>
+  <h2>Die Regierung Merz</h2>
+  <p>
+    {sReg.bewertet === 0
+      ? 'Noch keine Versprechen der Regierungsparteien veröffentlicht. Wir veröffentlichen die Kernversprechen aller Parteien gleichzeitig, sobald jedes geprüft ist und die Parteien Stellung nehmen konnten.'
+      : `Von ${sReg.bewertet} bewerteten Versprechen der Regierungsparteien sind ${sReg.status.nagekomen ?? 0} umgesetzt${prozentErlaubt(sReg) ? ` (${prozent(sReg.status.nagekomen ?? 0, sReg.bewertet)})` : ''}.`}
+  </p>
+  <Statusleiste s={sReg} />
+  <p><a href="/regierung/merz/">Was hat die Regierung erreicht?</a></p>
+
+  <h2>Was Menschen wissen wollen</h2>
+  <ul class="kacheln">
+    <li><a href="/regierung/merz/"><strong>Was hat die Regierung bisher umgesetzt?</strong></a></li>
+    <li><a href="/sagen-und-abstimmen/"><strong>Stimmen Parteien so ab, wie sie es versprochen haben?</strong></a></li>
+    <li><a href="/erklaert/wahlprogramm-koalitionsvertrag/"><strong>Warum steht im Koalitionsvertrag etwas anderes?</strong></a></li>
+    <li><a href="/rechner/sitzverteilung/"><strong>Wie werden die Sitze im Bundestag verteilt?</strong></a></li>
+    <li><a href="/rechner/mehrheiten/"><strong>Wer hat im Bundesrat eine Mehrheit?</strong></a></li>
+    <li><a href="/bald-entschieden/"><strong>Was wird bald entschieden?</strong></a></li>
+  </ul>
+
+  <h2>Das erste Kernversprechen jeder Regierungspartei</h2>
+  <ul class="karten">
+    {ersteKern.map(({ p, v }) => v ? <Karte v={v} partei={p} /> : <li class="karte"><h3><a href={`/parteien/${p.id}/`}>{p.data.naam}</a></h3><p class="leise">Noch kein Kernversprechen veröffentlicht.</p></li>)}
+  </ul>
+
+  {naechste && (
+    <>
+      <h2>Diese Woche im Bundestag</h2>
+      <p>{datumLang(isoAusDeutsch(naechste.datum))}: {naechste.punkte.filter((p) => p.top).slice(0, 3).map((p) => p.titel).join(' · ')}</p>
+      <p><a href="/diese-woche/">Ganze Tagesordnung</a> · <a href="/bald-entschieden/">Bald entschieden</a></p>
+    </>
   )}
-  <p class="klein">Wir vergeben keine Noten und machen keine Rangliste der Parteien. Wir nennen nur Anzahlen, mit einem Link zu jedem Fall.</p>
+
+  <h2>Themen</h2>
+  <ul class="kacheln">
+    {THEMEN.map((t) => {
+      const n = vs.filter((v) => v.data.thema === t).length;
+      return <li><a href={`/themen/${t}/`}><strong>{THEMA_LABEL[t]}</strong></a><span class="klein" style="display:block">{n === 0 ? 'noch keine Versprechen' : `${n} Versprechen`}</span></li>;
+    })}
+  </ul>
+  <p><a href="/laender/">Nach Bundesland</a></p>
+
+  <h2>So verfolgen wir ein Versprechen</h2>
+  <ol class="schritte">
+    <li><strong>Programm</strong><br />Wir zitieren das Wahlprogramm wörtlich, mit Seitenzahl, und legen vorher fest, wann es als umgesetzt gilt.</li>
+    <li><strong>Koalitionsvertrag</strong><br />Übernommen, geändert oder nicht aufgenommen? Mit Zeilennummer.</li>
+    <li><strong>Umsetzung</strong><br />Gesetz, Haushalt, Abstimmung: nur aus amtlichen Quellen, geprüft von einem Menschen.</li>
+  </ol>
+  <p><a href="/methode/">So arbeiten wir</a> · <a href="/finanzierung/">Wer uns bezahlt</a></p>
 
   <h2>Parteien</h2>
   <ul class="karten">
     {ps.map((p) => {
-      const eigene = vs.filter((v) => v.data.partij.id === p.id);
+      const eigene = vs.filter((v) => v.data.partij.id === p.id && v.data.status !== 'onderzoek');
       return (
         <li class="karte">
           <h3><a href={`/parteien/${p.id}/`}>{p.data.naam}</a></h3>
-          <p class="meta">{p.data.zetelsVerkiezing} {p.data.zetelsVerkiezing === 1 ? 'Sitz' : 'Sitze'} bei der Wahl 2025 · {p.data.regering ? 'Regierung' : 'Opposition'} · {eigene.length} Versprechen</p>
+          <p class="meta">{p.data.zetelsVerkiezing} {p.data.zetelsVerkiezing === 1 ? 'Sitz' : 'Sitze'} bei der Wahl 2025 · {p.data.regering ? 'Regierung' : 'Opposition'} · {eigene.length} bewertet, {offen.get(p.id) ?? 0} in Prüfung</p>
         </li>
       );
     })}
   </ul>
+  <p class="klein">Wir vergeben keine Noten und machen keine Rangliste der Parteien. Wir nennen nur Anzahlen, mit einem Link zu jedem Fall.</p>
 
-  {vs.length > 0 && (
-    <>
-      <h2>Zuletzt bearbeitet</h2>
-      <ul class="karten">
-        {[...vs].sort((a, b) => b.data.bijgewerkt.localeCompare(a.data.bijgewerkt)).slice(0, 6).map((v) => <Karte v={v} partei={parteiVon.get(v.data.partij.id)} />)}
-      </ul>
-    </>
-  )}
-
-  <h2>Im Bundestag</h2>
-  <ul>
-    <li><a href="/diese-woche/">Diese Woche im Bundestag</a>: die Tagesordnung der nächsten Sitzungswoche</li>
-    <li><a href="/abstimmungen/">Namentliche Abstimmungen</a>: wie die Fraktionen gestimmt haben</li>
-    <li><a href="/sagen-und-abstimmen/">Sagen und Abstimmen</a>: stimmen Fraktionen so, wie sie es versprochen haben?</li>
-    <li><a href="/aktuell/">Aktuell</a>: neue Bewertungen, Abstimmungen und Gesetze</li>
+  <h2>Auch auf dieser Seite</h2>
+  <ul class="kacheln">
+    <li><a href="/wer-hat-das-gesagt/"><strong>Wer hat das gesagt?</strong></a><span class="klein" style="display:block">Quiz mit Zitaten aus den Wahlprogrammen</span></li>
+    <li><a href="/stimmt-das/"><strong>Stimmt das?</strong></a><span class="klein" style="display:block">Behauptungen, geprüft mit amtlichen Zahlen</span></li>
+    <li><a href="/abstimmungen/"><strong>Abstimmungen</strong></a><span class="klein" style="display:block">Wie die Fraktionen gestimmt haben</span></li>
+    <li><a href="/abgeordnete/"><strong>Abgeordnete</strong></a><span class="klein" style="display:block">Alle 630, nach Fraktion und Land</span></li>
+    <li><a href="/erklaert/"><strong>Einfach erklärt</strong></a><span class="klein" style="display:block">Politik in einfacher Sprache</span></li>
+    <li><a href="/daten/"><strong>Offene Daten</strong></a><span class="klein" style="display:block">Alles zum Herunterladen, CC BY 4.0</span></li>
   </ul>
+
+  <h2>Zuletzt geändert</h2>
+  {letzte.length > 0 ? (
+    <ul>{letzte.map((w) => <li>{datumLang(w.datum)}: <a href={`/versprechen/${w.v.id}/`}>{parteiVon.get(w.v.data.partij.id)?.data.kort}: {w.v.data.titel}</a>, jetzt „{STATUS_LABEL[w.naar]}“</li>)}</ul>
+  ) : vs.length > 0 ? (
+    <ul class="karten">{[...vs].sort((a, b) => b.data.bijgewerkt.localeCompare(a.data.bijgewerkt)).slice(0, 4).map((v) => <Karte v={v} partei={parteiVon.get(v.data.partij.id)} />)}</ul>
+  ) : <p>Noch nichts veröffentlicht.</p>}
+  <p><a href="/aenderungen/">Alle Änderungen</a> · <a href="/aktuell/">Aktuell</a></p>
 </Basis>
