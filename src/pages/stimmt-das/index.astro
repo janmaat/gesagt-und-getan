@@ -1,0 +1,55 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import { parteien } from '../../lib/daten';
+import { pruefungen } from '../../lib/pruefungen';
+import { KONTEXT_LABEL, THEMA_LABEL, URTEIL_ERKLAERUNG, URTEIL_LABEL, URTEIL_REIHENFOLGE, datumLang, zitat } from '../../lib/begriffe';
+const ps = await parteien();
+const kurz = new Map(ps.map((p) => [p.id, p.data.kort]));
+const liste = await pruefungen();
+---
+<Basis titel="Stimmt das?">
+  <h1>Stimmt das?</h1>
+  <p class="einleitung">Wir prüfen Behauptungen von Politikerinnen und Politikern aus Interviews, Reden, dem Bundestag und den Wahlprogrammen, mit Zahlen aus amtlichen Quellen.</p>
+  <p>Wir wählen Behauptungen nach festen Regeln aus, nicht danach, wer sie sagt: Für jede Partei prüfen wir aus denselben Sendungen gleich viele Behauptungen. <a href="/methode/#stimmt-das">Mehr zur Auswahl</a></p>
+
+  <h2>Unsere Urteile</h2>
+  <dl class="begriffe">
+    {URTEIL_REIHENFOLGE.map((u) => <><dt><span class="urteil">{URTEIL_LABEL[u]}</span></dt><dd>{URTEIL_ERKLAERUNG[u]}</dd></>)}
+  </dl>
+
+  <h2>Geprüfte Behauptungen</h2>
+  {liste.length === 0 ? (
+    <p class="hinweis">Noch keine Prüfung veröffentlicht. Jede Prüfung erscheint erst, wenn ein Mensch sie freigegeben hat und die Person oder Partei Stellung nehmen konnte.</p>
+  ) : (
+    <>
+      <form class="filter" id="filter" aria-label="Prüfungen filtern">
+        <label>Partei <select name="partei"><option value="">Alle</option>{ps.map((p) => <option value={p.id}>{p.data.kort}</option>)}</select></label>
+        <label>Urteil <select name="urteil"><option value="">Alle</option>{URTEIL_REIHENFOLGE.map((u) => <option value={u}>{URTEIL_LABEL[u]}</option>)}</select></label>
+      </form>
+      <ul class="karten" id="liste">
+        {liste.map((c) => (
+          <li class="karte" data-partei={c.data.partij?.id ?? ''} data-urteil={c.data.urteil}>
+            <div class="meta"><span class="urteil">{URTEIL_LABEL[c.data.urteil]}</span><span>{c.data.person}{c.data.partij && ` (${kurz.get(c.data.partij.id)})`}</span><span>{KONTEXT_LABEL[c.data.kontext.soort]}, {datumLang(c.data.kontext.datum)}</span><span>{THEMA_LABEL[c.data.thema]}</span></div>
+            <h3><a href={`/stimmt-das/${c.id}/`}>{zitat(c.data.behauptung)}</a></h3>
+            <p>{c.data.kurz}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  <p class="klein">Eine Behauptung, die wir prüfen sollten? <a href="/kontakt/">Schreiben Sie uns</a>, mit Quelle und Datum.</p>
+</Basis>
+<script>
+  const form = document.getElementById('filter') as HTMLFormElement | null;
+  const liste = document.getElementById('liste');
+  if (form && liste) {
+    const params = new URLSearchParams(location.search);
+    for (const el of Array.from(form.elements) as HTMLSelectElement[]) if (params.has(el.name)) el.value = params.get(el.name) ?? '';
+    const anwenden = () => {
+      const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      for (const item of Array.from(liste.children) as HTMLElement[]) item.hidden = !Object.entries(f).every(([k, w]) => !w || item.dataset[k] === w);
+    };
+    form.addEventListener('change', anwenden);
+    anwenden();
+  }
+</script>

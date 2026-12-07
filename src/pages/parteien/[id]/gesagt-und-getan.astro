@@ -1,0 +1,33 @@
+---
+import Basis from '../../../layouts/Basis.astro';
+import { parteien, versprechen } from '../../../lib/daten';
+import { AKKOORD_LABEL, STATUS_LABEL, THEMA_LABEL, datumLang } from '../../../lib/begriffe';
+export async function getStaticPaths() {
+  return (await parteien()).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const eigene = (await versprechen()).filter((v) => v.data.partij.id === p.id);
+const stichtag = eigene.reduce((m, v) => (v.data.bijgewerkt > m ? v.data.bijgewerkt : m), '');
+---
+<Basis titel={`${p.data.kort}: gesagt und getan`} breit>
+  <p class="meta"><a href={`/parteien/${p.id}/`}>{p.data.naam}</a></p>
+  <h1>{p.data.kort}: gesagt und getan, auf einer Seite</h1>
+  <p>Alle veröffentlichten Versprechen von {p.data.naam} in einer Tabelle, zum Lesen oder Ausdrucken.{stichtag && ` Stand: ${datumLang(stichtag)}.`}</p>
+  {eigene.length === 0 ? <p>Noch keine Versprechen veröffentlicht.</p> : (
+    <div class="tabelle"><table>
+      <thead><tr><th>Versprechen</th><th>Thema</th><th>Programm</th><th>Koalitionsvertrag</th><th>Stand</th></tr></thead>
+      <tbody>
+        {eigene.map((v) => (
+          <tr>
+            <td><a href={`/versprechen/${v.id}/`}>{v.data.titel}</a>{v.data.kern && <span class="klein"> (Kern)</span>}</td>
+            <td>{THEMA_LABEL[v.data.thema]}</td>
+            <td class="nowrap">S. {v.data.programma.pagina}</td>
+            <td>{AKKOORD_LABEL[v.data.akkoord.oordeel]}{v.data.akkoord.zeile && <span class="klein"> (Z. {v.data.akkoord.zeile})</span>}</td>
+            <td><span class={`status status-${v.data.status}`}>{STATUS_LABEL[v.data.status]}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table></div>
+  )}
+  <p class="klein">Die Quellen zu jeder Zeile stehen auf der Seite des Versprechens.</p>
+</Basis>

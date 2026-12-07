@@ -1,0 +1,124 @@
+---
+import Basis from '../layouts/Basis.astro';
+import { parteien } from '../lib/daten';
+import { quizZitate, MIN_ZEICHEN, MIN_ZITATE } from '../lib/quiz';
+const ps = await parteien();
+const zitate = await quizZitate();
+const genug = zitate.length >= MIN_ZITATE && new Set(zitate.map((z) => z.partei)).size >= 3;
+const daten = JSON.stringify({ parteien: ps.map((p) => ({ id: p.id, name: p.data.kort })), zitate });
+---
+<Basis titel="Wer hat das gesagt?" beschreibung="Quiz: Aus welchem Wahlprogramm stammt dieses Zitat?" suchbar={false}>
+  <h1>Wer hat das gesagt?</h1>
+  <p class="einleitung">Zehn wörtliche Zitate aus den Wahlprogrammen 2025. Raten Sie, von welcher Partei sie stammen.</p>
+  {!genug ? (
+    <p class="hinweis">Das Quiz startet, sobald genug Versprechen veröffentlicht sind (mindestens {MIN_ZITATE} Zitate von mindestens drei Parteien; zurzeit {zitate.length}).</p>
+  ) : (
+    <>
+      <div id="quiz" aria-live="polite">
+        <p class="leise" id="frage-nr"></p>
+        <blockquote class="zitatgross" id="zitat"></blockquote>
+        <div class="wahl" id="wahl" role="group" aria-label="Partei wählen"></div>
+        <p id="aufloesung"></p>
+        <p><button type="button" class="knopf" id="weiter" hidden>Nächste Frage</button></p>
+      </div>
+      <div id="ende" hidden>
+        <h2>Ergebnis</h2>
+        <p class="einleitung" id="ergebnis"></p>
+        <ol id="rueckblick" class="quellen"></ol>
+        <p><button type="button" class="knopf" id="nochmal">Noch eine Runde</button></p>
+      </div>
+      <noscript><p class="hinweis">Das Quiz braucht JavaScript.</p></noscript>
+      <script type="application/json" id="quizdaten" set:html={daten}></script>
+    </>
+  )}
+  <h2>Spielregeln</h2>
+  <ul class="klein">
+    <li>Nur wörtliche Zitate mit Seitenzahl, die wir auf dieser Seite veröffentlicht haben.</li>
+    <li>Kein Zitat nennt eine Partei oder eine führende Person, und jedes hat mindestens {MIN_ZEICHEN} Zeichen.</li>
+    <li>Jede Partei ist ungefähr gleich oft die richtige Antwort.</li>
+    <li>Ihr Ergebnis sehen nur Sie. Wir speichern nichts und zählen nicht, wer wie oft richtig liegt; es gibt keine Rangliste der Parteien.</li>
+  </ul>
+</Basis>
+<script>
+  type Z = { text: string; partei: string; quelle: string; url: string };
+  const el = document.getElementById('quizdaten');
+  if (el) {
+    const { parteien, zitate } = JSON.parse(el.textContent!) as { parteien: { id: string; name: string }[]; zitate: Z[] };
+    const name = new Map(parteien.map((p) => [p.id, p.name]));
+    const mischen = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const $ = (id: string) => document.getElementById(id)!;
+    let runde: Z[] = [];
+    let nr = 0;
+    let richtig = 0;
+    const antworten: { z: Z; gewaehlt: string }[] = [];
+
+    function neueRunde() {
+      // Parteien reihum, damit jede ungefähr gleich oft drankommt.
+      const jePartei = new Map<string, Z[]>();
+      for (const z of mischen([...zitate])) jePartei.set(z.partei, [...(jePartei.get(z.partei) ?? []), z]);
+      const reihe = mischen([...jePartei.keys()]);
+      runde = [];
+      for (let i = 0; runde.length < 10 && i < 100; i++) {
+        const liste = jePartei.get(reihe[i % reihe.length])!;
+        const z = liste.shift();
+        if (z) runde.push(z);
+      }
+      mischen(runde);
+      nr = 0; richtig = 0; antworten.length = 0;
+      $('quiz').hidden = false; $('ende').hidden = true;
+      frage();
+    }
+
+    function frage() {
+      const z = runde[nr];
+      $('frage-nr').textContent = `Frage ${nr + 1} von ${runde.length}`;
+      $('zitat').textContent = `„${z.text}“`;
+      $('aufloesung').textContent = '';
+      $('weiter').hidden = true;
+      const wahl = $('wahl');
+      wahl.replaceChildren(...parteien.map((p) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = p.name; b.dataset.id = p.id; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => antworte(p.id));
+        return b;
+      }));
+      (wahl.firstElementChild as HTMLButtonElement | null)?.focus();
+    }
+
+    function antworte(id: string) {
+      const z = runde[nr];
+      const ok = id === z.partei;
+      if (ok) richtig++;
+      antworten.push({ z, gewaehlt: id });
+      for (const b of $('wahl').querySelectorAll<HTMLButtonElement>('button')) {
+        b.disabled = true;
+        if (b.dataset.id === id) b.setAttribute('aria-pressed', 'true');
+        if (b.dataset.id === z.partei) b.classList.add('richtig');
+        else if (b.dataset.id === id) b.classList.add('falsch');
+      }
+      const a = $('aufloesung');
+      a.textContent = `${ok ? 'Richtig' : 'Leider nicht'}: Das steht im Programm von ${name.get(z.partei)}. `;
+      const link = document.createElement('a'); link.href = z.url; link.textContent = z.quelle;
+      a.append('Quelle: ', link);
+      const w = $('weiter') as HTMLButtonElement;
+      w.textContent = nr + 1 < runde.length ? 'Nächste Frage' : 'Ergebnis zeigen';
+      w.hidden = false; w.focus();
+    }
+
+    $('weiter').addEventListener('click', () => {
+      nr++;
+      if (nr < runde.length) return frage();
+      $('quiz').hidden = true; $('ende').hidden = false;
+      $('ergebnis').textContent = `Sie haben ${richtig} von ${runde.length} richtig zugeordnet.`;
+      $('rueckblick').replaceChildren(...antworten.map(({ z, gewaehlt }) => {
+        const li = document.createElement('li');
+        const link = document.createElement('a'); link.href = z.url; link.textContent = z.quelle;
+        li.append(`„${z.text}“ – ${name.get(z.partei)}${gewaehlt === z.partei ? '' : ` (Ihre Antwort: ${name.get(gewaehlt)})`}. `, link);
+        return li;
+      }));
+      ($('nochmal') as HTMLButtonElement).focus();
+    });
+    $('nochmal').addEventListener('click', neueRunde);
+    neueRunde();
+  }
+</script>

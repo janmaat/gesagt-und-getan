@@ -1,0 +1,69 @@
+---
+/**
+ * Faktenkarte einer Partei: nur Anzahlen „x von n“ mit Link, keine Note, keine Rangliste.
+ */
+import type { Partei, Versprechen } from '../lib/daten';
+import type { Pruefung } from '../lib/pruefungen';
+import { STATUS_LABEL, URTEIL_LABEL, URTEIL_REIHENFOLGE } from '../lib/begriffe';
+import { BEWERTET } from '../lib/auswertung';
+interface Props { p: Partei; eigene: Versprechen[]; offen: number; checks: Pruefung[] }
+const { p, eigene, offen, checks } = Astro.props;
+const bewertet = eigene.filter((v) => v.data.status !== 'onderzoek');
+const kern = bewertet.filter((v) => v.data.kern).length;
+const abst = eigene.flatMap((v) => v.data.stemmingen);
+const gezaehlt = abst.filter((s) => s.richting !== 'onduidelijk');
+const wie = gezaehlt.filter((s) => s.richting === 'voor').length;
+const interviews = checks.filter((c) => c.data.kontext.soort !== 'programm');
+const programm = checks.filter((c) => c.data.kontext.soort === 'programm');
+const quellenInterviews = new Set(interviews.map((c) => c.data.kontext.url)).size;
+---
+<div class="karte-grid">
+  <section>
+    <h3>Versprechen</h3>
+    {bewertet.length === 0 ? <p>Noch keine bewertet{offen ? `; ${offen} in Prüfung` : ''}.</p> : (
+      <>
+        <p>{bewertet.length} bewertet, davon {kern} Kernversprechen{offen ? `; ${offen} in Prüfung` : ''}.</p>
+        <ul>
+          {BEWERTET.map((s) => {
+            const n = bewertet.filter((v) => v.data.status === s).length;
+            return n > 0 && <li><a href={`/versprechen/?partei=${p.id}&status=${s}`}>{STATUS_LABEL[s]}</a>: {n} von {bewertet.length}</li>;
+          })}
+        </ul>
+      </>
+    )}
+  </section>
+  <section>
+    <h3>Sagen und Abstimmen</h3>
+    {gezaehlt.length === 0 ? <p>Noch keine Abstimmung zu einem Versprechen gezählt.</p> : (
+      <>
+        <p>{gezaehlt.length} {gezaehlt.length === 1 ? 'Abstimmung' : 'Abstimmungen'} zu eigenen Versprechen.</p>
+        <ul>
+          <li>wie versprochen: {wie} von {gezaehlt.length}</li>
+          <li>anders als versprochen: {gezaehlt.length - wie} von {gezaehlt.length}</li>
+        </ul>
+        {gezaehlt.length < 10 && <p class="klein">Kleine Zahl: Daraus lässt sich noch kein Muster ablesen.</p>}
+      </>
+    )}
+    <p class="klein"><a href="/sagen-und-abstimmen/">Wie wir zählen</a></p>
+  </section>
+  <section>
+    <h3>Behauptungen in Interviews</h3>
+    {interviews.length === 0 ? <p>Noch keine geprüft.</p> : (
+      <>
+        <p>{interviews.length} geprüft aus {quellenInterviews} {quellenInterviews === 1 ? 'Quelle' : 'Quellen'}.</p>
+        <ul>{URTEIL_REIHENFOLGE.map((u) => <li>{URTEIL_LABEL[u]}: {interviews.filter((c) => c.data.urteil === u).length} von {interviews.length}</li>)}</ul>
+      </>
+    )}
+    <p class="klein"><a href={`/stimmt-das/?partei=${p.id}`}>Stimmt das?</a></p>
+  </section>
+  <section>
+    <h3>Behauptungen im Wahlprogramm</h3>
+    {programm.length === 0 ? <p>Noch keine geprüft.</p> : (
+      <>
+        <p>{programm.length} geprüft.</p>
+        <ul>{URTEIL_REIHENFOLGE.map((u) => <li>{URTEIL_LABEL[u]}: {programm.filter((c) => c.data.urteil === u).length} von {programm.length}</li>)}</ul>
+      </>
+    )}
+  </section>
+</div>
+<p class="klein">Keine Note, keine Rangliste: Wir nennen nur Anzahlen mit Link zu jedem Fall. <a href="/parteien/vergleich/">Alle Parteien nebeneinander</a></p>

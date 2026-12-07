@@ -1,0 +1,36 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import Teilen from '../../components/Teilen.astro';
+import { getEntry } from 'astro:content';
+import { pruefungen } from '../../lib/pruefungen';
+import { KONTEXT_LABEL, QUELLE_LABEL, THEMA_LABEL, URTEIL_ERKLAERUNG, URTEIL_LABEL, datumLang, zitat } from '../../lib/begriffe';
+export async function getStaticPaths() {
+  return (await pruefungen()).map((c) => ({ params: { id: c.id }, props: { c } }));
+}
+const { c } = Astro.props;
+const d = c.data;
+const partei = d.partij ? await getEntry(d.partij) : undefined;
+---
+<Basis titel={`Stimmt das? ${d.person}`} beschreibung={d.kurz}>
+  <p class="meta"><a href="/stimmt-das/">Stimmt das?</a> · <a href={`/themen/${d.thema}/`}>{THEMA_LABEL[d.thema]}</a></p>
+  <h1>{zitat(d.behauptung)}</h1>
+  <p>{d.person}{partei && <> (<a href={`/parteien/${partei.id}/`}>{partei.data.kort}</a>)</>}, {KONTEXT_LABEL[d.kontext.soort]}: <a href={d.kontext.url}>{d.kontext.titel}</a>, {datumLang(d.kontext.datum)}{d.kontext.stelle && `, ${d.kontext.stelle}`}</p>
+  <p><span class="urteil">{URTEIL_LABEL[d.urteil]}</span> <span class="klein">{URTEIL_ERKLAERUNG[d.urteil]}</span></p>
+  <p class="einleitung">{d.kurz}</p>
+  {!d.freigabe && <p class="hinweis">Entwurf, noch nicht freigegeben. Nur in der Vorschau sichtbar.</p>}
+  <Teilen titel={`Stimmt das? ${d.person}`} pfad={Astro.url.pathname} />
+
+  <h2>Was wir geprüft haben</h2>
+  <p>{d.erklaerung}</p>
+
+  <h2>Stellungnahme</h2>
+  {d.reactie.soort === 'reactie' && (<><blockquote>{d.reactie.tekst}</blockquote><p class="klein">{d.reactie.afzender}, {datumLang(d.reactie.datum)}</p></>)}
+  {d.reactie.soort === 'geen-reactie' && <p>Angefragt am {datumLang(d.reactie.gevraagd)}, noch keine Antwort.</p>}
+  {d.reactie.soort === 'nog-niet-gevraagd' && <p>Noch nicht angefragt.</p>}
+
+  <h2>Quellen</h2>
+  <ol class="quellen">
+    {d.bronnen.map((b) => <li><strong>{QUELLE_LABEL[b.soort]}:</strong> <a href={b.url}>{b.titel}</a>{b.datum && `, ${datumLang(b.datum)}`}. {b.citaat && zitat(b.citaat)} <span class="klein">Abgerufen am {datumLang(b.geraadpleegd)}.</span></li>)}
+  </ol>
+  <p class="klein">Stand: {datumLang(d.bijgewerkt)}. Fehler gefunden? <a href="/kontakt/">Schreiben Sie uns</a>.</p>
+</Basis>

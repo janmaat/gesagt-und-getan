@@ -1,26 +1,100 @@
 ---
 import Basis from '../../layouts/Basis.astro';
 import Karte from '../../components/Karte.astro';
-import { parteien, versprechen, zaehle } from '../../lib/daten';
-import { STATUS_LABEL, STATUS_REIHENFOLGE } from '../../lib/begriffe';
-const ps = (await parteien()).filter((p) => p.data.regering);
-const vs = (await versprechen()).filter((v) => ps.some((p) => p.id === v.data.partij.id));
-const parteiVon = new Map(ps.map((p) => [p.id, p]));
+import Statusleiste from '../../components/Statusleiste.astro';
+import { parteien, versprechen } from '../../lib/daten';
+import { offeneJePartei, stand, prozent, prozentErlaubt, wechsel, tage } from '../../lib/auswertung';
+import { GRUND_LABEL, STATUS_LABEL, THEMA_LABEL, datumLang } from '../../lib/begriffe';
+import { GRUENDE } from '../../content.config';
+const alle = await parteien();
+const ps = alle.filter((p) => p.data.regering);
+const parteiVon = new Map(alle.map((p) => [p.id, p]));
+const offen = await offeneJePartei();
+const allVs = await versprechen();
+const vs = allVs.filter((v) => ps.some((p) => p.id === v.data.partij.id));
+const opp = allVs.filter((v) => !ps.some((p) => p.id === v.data.partij.id) && v.data.status !== 'onderzoek');
+const offenKoalition = ps.reduce((n, p) => n + (offen.get(p.id) ?? 0), 0);
+const s = stand(vs, offenKoalition);
+const bewertet = vs.filter((v) => v.data.status !== 'onderzoek');
+const themen = [...new Set(bewertet.map((v) => v.data.thema))];
+const heute = new Date().toISOString().slice(0, 10);
+const kuerzlich = wechsel(vs).filter((w) => tage(w.datum, heute) <= 30);
+const ABSCHNITTE = [
+  { k: 'nagekomen', t: 'Umgesetzt' },
+  { k: 'deels', t: 'Teilweise umgesetzt' },
+  { k: 'gebroken', t: 'Aufgegeben' },
+  { k: 'uitvoering', t: 'In Arbeit' },
+  { k: 'vastgelopen', t: 'Stockt' },
+  { k: 'geenakkoord', t: 'Nicht im Koalitionsvertrag' },
+];
 ---
 <Basis titel="Was hat die Regierung erreicht?">
   <h1>Was hat die Regierung Merz erreicht?</h1>
-  <p>Seit Mai 2025 regieren CDU, CSU und SPD gemeinsam; Bundeskanzler ist Friedrich Merz. Ihre Pläne stehen im Koalitionsvertrag „Verantwortung für Deutschland“. Wir messen die Regierungsparteien trotzdem an ihren eigenen Wahlprogrammen.</p>
+  <p>Seit dem 6. Mai 2025 regieren CDU, CSU und SPD gemeinsam; Bundeskanzler ist Friedrich Merz. Ihre Pläne stehen im Koalitionsvertrag „Verantwortung für Deutschland“. Wir messen die Regierungsparteien trotzdem an ihren eigenen Wahlprogrammen.</p>
   <p class="klein">Koalitionsvertrag: <a href="https://www.cdu.de/app/uploads/2025/04/Koalitionsvertrag-%E2%80%93-barrierefreie-Version.pdf">Fassung mit Zeilennummern (PDF, cdu.de)</a>. Unterzeichnet am 5. Mai 2025.</p>
-  {ps.map((p) => {
-    const e = vs.filter((v) => v.data.partij.id === p.id);
-    const z = zaehle(e);
-    return (
+
+  <h2>Stand</h2>
+  <p class="einleitung">
+    {s.bewertet + s.offen === 0
+      ? 'Noch keine Versprechen der Regierungsparteien ausgewählt.'
+      : `Von den ${s.bewertet + s.offen} Versprechen der Regierungsparteien, die wir verfolgen, haben wir ${s.bewertet} bewertet.`}
+    {s.bewertet > 0 && ` Umgesetzt: ${s.status.nagekomen ?? 0}${prozentErlaubt(s) ? ` (${prozent(s.status.nagekomen ?? 0, s.bewertet)})` : ''}.`}
+  </p>
+  <Statusleiste s={s} />
+
+  {ABSCHNITTE.map(({ k, t }) => {
+    const liste = bewertet.filter((v) => v.data.status === k);
+    return liste.length > 0 && (
       <section>
-        <h2><a href={`/parteien/${p.id}/`}>{p.data.naam}</a></h2>
-        {e.length === 0 ? <p>Noch keine Versprechen veröffentlicht.</p> : <ul>{STATUS_REIHENFOLGE.filter((s) => z[s]).map((s) => <li><a href={`/versprechen/?partei=${p.id}&status=${s}`}>{STATUS_LABEL[s]}</a>: {z[s]} von {e.length}</li>)}</ul>}
+        <h2>{t} ({liste.length})</h2>
+        <ul class="karten">{liste.map((v) => <Karte v={v} partei={parteiVon.get(v.data.partij.id)} />)}</ul>
       </section>
     );
   })}
-  {vs.length > 0 && (<><h2>Alle Versprechen der Regierungsparteien</h2><ul class="karten">{vs.map((v) => <Karte v={v} partei={parteiVon.get(v.data.partij.id)} />)}</ul></>)}
-  <p class="klein">Die Opposition messen wir genauso: <a href="/parteien/">alle Parteien</a>.</p>
+
+  <h2>Je Regierungspartei</h2>
+  <ul class="karten">
+    {ps.map((p) => {
+      const e = vs.filter((v) => v.data.partij.id === p.id);
+      const sp = stand(e, offen.get(p.id) ?? 0);
+      return (
+        <li class="karte">
+          <h3><a href={`/parteien/${p.id}/`}>{p.data.naam}</a></h3>
+          <p>{sp.bewertet} von {sp.bewertet + sp.offen} Versprechen bewertet. {sp.bewertet > 0 && `Umgesetzt: ${sp.status.nagekomen ?? 0} von ${sp.bewertet}${prozentErlaubt(sp) ? ` (${prozent(sp.status.nagekomen ?? 0, sp.bewertet)})` : ''}.`}</p>
+        </li>
+      );
+    })}
+  </ul>
+
+  {bewertet.length > 0 && (
+    <>
+      <h2>In Zahlen</h2>
+      <h3>Warum es anders kam</h3>
+      <div class="tabelle"><table>
+        <thead><tr><th>Grund</th><th>Versprechen</th></tr></thead>
+        <tbody>{GRUENDE.map((g) => { const n = bewertet.filter((v) => v.data.waaromAnders?.reden === g).length; return n > 0 && <tr><td><a href={`/versprechen/?grund=${g}`}>{GRUND_LABEL[g]}</a></td><td>{n}</td></tr>; })}</tbody>
+      </table></div>
+      <h3>Nach Thema</h3>
+      <div class="tabelle"><table>
+        <thead><tr><th>Thema</th><th>bewertet</th><th>umgesetzt oder teilweise</th><th>noch nicht fertig</th><th>aufgegeben</th><th>nicht vereinbart</th></tr></thead>
+        <tbody>
+          {themen.map((t) => {
+            const e = bewertet.filter((v) => v.data.thema === t);
+            const n = (...k: string[]) => e.filter((v) => k.includes(v.data.status)).length;
+            return <tr><td><a href={`/themen/${t}/`}>{THEMA_LABEL[t]}</a></td><td>{e.length}</td><td>{n('nagekomen', 'deels')}</td><td>{n('uitvoering', 'vastgelopen')}</td><td>{n('gebroken')}</td><td>{n('geenakkoord')}</td></tr>;
+          })}
+        </tbody>
+      </table></div>
+    </>
+  )}
+
+  <h2>Und die Opposition?</h2>
+  <p>{opp.length === 0 ? 'Noch keine Versprechen der Opposition bewertet.' : `Von ${opp.length} bewerteten Versprechen der Oppositionsparteien sind ${opp.filter((v) => ['nagekomen', 'deels', 'uitvoering'].includes(v.data.status)).length} umgesetzt, teilweise umgesetzt oder in Arbeit.`} Wir messen sie nach denselben Regeln: <a href="/parteien/">alle Parteien</a>.</p>
+
+  <h2>Kürzlich entschieden</h2>
+  {kuerzlich.length === 0 ? <p>In den letzten 30 Tagen hat sich kein Status geändert.</p> : (
+    <ul>{kuerzlich.map((w) => <li>{datumLang(w.datum)}: <a href={`/versprechen/${w.v.id}/`}>{w.v.data.titel}</a> ({parteiVon.get(w.v.data.partij.id)?.data.kort}), jetzt „{STATUS_LABEL[w.naar]}“</li>)}</ul>
+  )}
+  <p><a href="/aenderungen/">Alle Änderungen</a> · <a href="/bald-entschieden/">Bald entschieden</a></p>
+  <p class="klein">Diese Zahlen dürfen Sie übernehmen. Bitte nennen Sie „Gesagt und getan?“ als Quelle und den Stand. <a href="/daten/">Offene Daten</a></p>
 </Basis>

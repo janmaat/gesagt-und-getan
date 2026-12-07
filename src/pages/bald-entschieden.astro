@@ -1,0 +1,44 @@
+---
+import Basis from '../layouts/Basis.astro';
+import { parteien, versprechen } from '../lib/daten';
+import { tagesordnung, isoAusDeutsch } from '../lib/offen';
+import { datumLang } from '../lib/begriffe';
+const ps = await parteien();
+const kurz = new Map(ps.map((p) => [p.id, p.data.kort]));
+const vs = await versprechen();
+const heute = new Date().toISOString().slice(0, 10);
+
+// 1. Von uns notierte Entscheidungstermine (mit Quelle)
+const termine = vs
+  .filter((v) => v.data.verwachtBesluit && (!v.data.verwachtBesluit.datum || v.data.verwachtBesluit.datum >= heute))
+  .sort((a, b) => (a.data.verwachtBesluit!.datum ?? '9999').localeCompare(b.data.verwachtBesluit!.datum ?? '9999'));
+
+// 2. Tagesordnung des Bundestags, die eine Drucksache aus unseren Quellen nennt
+const zuDrucksache = new Map<string, typeof vs>();
+for (const v of vs) {
+  const texte = [...v.data.bronnen.map((b) => b.titel), ...v.data.stemmingen.map((s) => s.drucksache ?? '')];
+  for (const t of texte) for (const m of t.matchAll(/(\d{2}\/\d{3,5})/g)) zuDrucksache.set(m[1], [...(zuDrucksache.get(m[1]) ?? []), v]);
+}
+const imPlenum = tagesordnung.sitzungen.flatMap((s) =>
+  s.punkte.flatMap((p) => {
+    const passend = [...new Set(p.drucksachen.flatMap((d) => zuDrucksache.get(d) ?? []))];
+    return passend.length ? [{ datum: isoAusDeutsch(s.datum), titel: p.titel, passend }] : [];
+  }),
+);
+---
+<Basis titel="Bald entschieden">
+  <h1>Bald entschieden</h1>
+  <p class="einleitung">Wann fällt die nächste Entscheidung über ein Versprechen, das wir verfolgen?</p>
+
+  <h2>Im Bundestag in der nächsten Sitzungswoche</h2>
+  {imPlenum.length === 0 ? <p>Auf der nächsten Tagesordnung steht nichts zu einem Versprechen, das wir verfolgen. <a href="/diese-woche/">Ganze Tagesordnung</a></p> : (
+    <ul>{imPlenum.map((x) => <li><strong>{datumLang(x.datum)}</strong>: {x.titel}. Betrifft {x.passend.map((v, i) => <>{i > 0 && ', '}<a href={`/versprechen/${v.id}/`}>{kurz.get(v.data.partij.id)}: {v.data.titel}</a></>)}</li>)}</ul>
+  )}
+  <p class="klein">Abgleich über die Nummer der Drucksache, nicht über Stichworte. Quelle: <a href={tagesordnung.quelle}>Tagesordnungen des Bundestags</a>, abgerufen am {datumLang(tagesordnung.stand)}.</p>
+
+  <h2>Angekündigte Entscheidungen</h2>
+  {termine.length === 0 ? <p>Zurzeit keine angekündigten Termine.</p> : (
+    <ul>{termine.map((v) => <li><strong>{v.data.verwachtBesluit!.datum ? datumLang(v.data.verwachtBesluit!.datum) : v.data.verwachtBesluit!.moment}</strong>: <a href={`/versprechen/${v.id}/`}>{kurz.get(v.data.partij.id)}: {v.data.titel}</a> <span class="klein">({v.data.verwachtBesluit!.bron})</span></li>)}</ul>
+  )}
+  <p class="klein">Einen Termin nehmen wir nur auf, wenn eine amtliche Quelle ihn nennt, etwa ein Zeitplan der Bundesregierung oder die Tagesordnung des Bundesrats.</p>
+</Basis>

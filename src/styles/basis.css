@@ -109,3 +109,48 @@ dl.begriffe dd { margin: 0.25rem 0 0; }
 .code { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); padding: 0.6rem; overflow-x: auto; white-space: pre-wrap; word-break: break-all; font-size: 0.85rem; }
 details { margin: 1.5rem 0; }
 summary { cursor: pointer; color: var(--akzent); }
+/* Statusleiste: gestapelter Balken mit Legende; Farbe nie allein, immer mit Zahl und Text. */
+.leiste { display: flex; height: 0.9rem; border-radius: 999px; overflow: hidden; background: var(--linie); margin: 0.5rem 0; }
+.leiste span { display: block; height: 100%; }
+.leiste .f-nagekomen { background: var(--st-nagekomen); }
+.leiste .f-deels { background: var(--st-deels); }
+.leiste .f-uitvoering { background: var(--st-uitvoering); }
+.leiste .f-vastgelopen { background: var(--st-vastgelopen); }
+.leiste .f-gebroken { background: var(--st-gebroken); }
+.leiste .f-geenakkoord { background: var(--st-geenakkoord); }
+.leiste .f-onderzoek { background: repeating-linear-gradient(45deg, var(--st-onderzoek) 0 3px, transparent 3px 7px); opacity: 0.6; }
+.gruppen { display: grid; gap: 0.5rem 1.5rem; margin: 0.5rem 0 1rem; }
+@media (min-width: 40rem) { .gruppen { grid-template-columns: 2fr 1.3fr 1fr; } }
+.gruppen h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-leise); margin: 0 0 0.25rem; }
+.gruppen ul { list-style: none; margin: 0; padding: 0; }
+.punkt { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.35rem; vertical-align: baseline; }
+.punkt-nagekomen { background: var(--st-nagekomen); } .punkt-deels { background: var(--st-deels); }
+.punkt-uitvoering { background: var(--st-uitvoering); } .punkt-vastgelopen { background: var(--st-vastgelopen); }
+.punkt-gebroken { background: var(--st-gebroken); } .punkt-geenakkoord { background: var(--st-geenakkoord); }
+.punkt-onderzoek { border: 2px dashed var(--st-onderzoek); }
+.kacheln { list-style: none; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.kacheln li { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.kacheln .zahl { font-size: 1.6rem; font-weight: 700; display: block; line-height: 1.2; }
+.schritte { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+@media (min-width: 40rem) { .schritte { grid-template-columns: repeat(3, 1fr); } }
+.schritte li { counter-increment: s; background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.schritte li::before { content: counter(s); display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--akzent); color: var(--akzent-text); font-weight: 700; margin-right: 0.5rem; }
+.knopf { font: inherit; display: inline-block; padding: 0.45rem 0.9rem; border-radius: var(--radius); border: 1px solid var(--akzent); background: var(--akzent); color: var(--akzent-text); cursor: pointer; text-decoration: none; }
+.knopf-leise { background: transparent; color: var(--akzent); }
+.knopf:disabled { opacity: 0.5; cursor: default; }
+.wahl { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); margin: 1rem 0; }
+.wahl button { font: inherit; padding: 0.6rem; border-radius: var(--radius); border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); cursor: pointer; text-align: left; }
+.wahl button[aria-pressed="true"] { border-color: var(--akzent); outline: 2px solid var(--akzent); }
+.wahl button.richtig { border-color: var(--st-nagekomen); outline: 2px solid var(--st-nagekomen); }
+.wahl button.falsch { border-color: var(--st-gebroken); }
+.zitatgross { font-size: 1.3rem; }
+.eingabe input { font: inherit; padding: 0.3rem; border: 1px solid var(--linie); border-radius: var(--radius); background: var(--flaeche); color: var(--text); width: 9rem; text-align: right; }
+.balken { display: block; height: 0.6rem; background: var(--akzent); border-radius: 3px; min-width: 1px; }
+.teilen { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; font-size: 0.95rem; }
+.inhalt-liste { columns: 2 14rem; font-size: 0.95rem; }
+.urteil { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; border: 2px solid var(--text-leise); }
+.karte-grid { display: grid; gap: 0.75rem; }
+@media (min-width: 40rem) { .karte-grid { grid-template-columns: 1fr 1fr; } }
+.karte-grid > section { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.karte-grid h3 { margin-top: 0; }
+@media print { .kopf nav, .fuss-links, .teilen, details { display: none; } }

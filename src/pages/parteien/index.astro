@@ -1,14 +1,44 @@
 ---
 import Basis from '../../layouts/Basis.astro';
 import { parteien, versprechen } from '../../lib/daten';
+import { offeneJePartei, stand } from '../../lib/auswertung';
+import { STATUS_LABEL } from '../../lib/begriffe';
 const ps = await parteien();
 const vs = await versprechen();
+const offen = await offeneJePartei();
+const gruppen = [
+  { titel: 'Regierungsparteien', liste: ps.filter((p) => p.data.regering) },
+  { titel: 'Opposition', liste: ps.filter((p) => !p.data.regering) },
+];
 ---
 <Basis titel="Parteien">
   <h1>Parteien</h1>
   <p>Wir verfolgen alle Parteien, die nach der Bundestagswahl vom 23. Februar 2025 im Bundestag sitzen. Die Reihenfolge folgt den Sitzen bei dieser Wahl, groß nach klein. Umfragen spielen keine Rolle.</p>
+  <p><a href="/parteien/vergleich/">Alle Parteien nebeneinander</a> · <a href="/regierung/merz/">Was hat die Regierung erreicht?</a></p>
+
+  {gruppen.map((g) => (
+    <>
+      <h2>{g.titel}</h2>
+      <ul class="karten">
+        {g.liste.map((p) => {
+          const e = vs.filter((v) => v.data.partij.id === p.id);
+          const s = stand(e, offen.get(p.id) ?? 0);
+          return (
+            <li class="karte">
+              <h3><a href={`/parteien/${p.id}/`}>{p.data.naam}</a></h3>
+              <p class="meta">{p.data.regering ? 'Regierung' : 'Opposition'} · {p.data.zetelsVerkiezing} {p.data.zetelsVerkiezing === 1 ? 'Sitz' : 'Sitze'} bei der Wahl{!p.data.fractie && ' · keine Fraktion'}</p>
+              <p>{s.bewertet} von {s.bewertet + s.offen} ausgewählten Versprechen bewertet.{s.bewertet > 0 && ` ${s.status.nagekomen ?? 0} von ${s.bewertet} umgesetzt.`}</p>
+              {s.bewertet > 0 && <p class="klein">{Object.entries(s.status).map(([k, n]) => `${STATUS_LABEL[k]} ${n}`).join(' · ')}</p>}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  ))}
+
+  <h2>Sitze</h2>
   <div class="tabelle"><table>
-    <thead><tr><th>Partei</th><th>Sitze bei der Wahl</th><th>Sitze heute</th><th>Rolle</th><th>Versprechen</th></tr></thead>
+    <thead><tr><th>Partei</th><th>Sitze bei der Wahl</th><th>Sitze heute</th><th>Rolle</th><th>veröffentlicht</th><th>in Prüfung</th></tr></thead>
     <tbody>
       {ps.map((p) => (
         <tr>
@@ -16,10 +46,11 @@ const vs = await versprechen();
           <td>{p.data.zetelsVerkiezing}</td>
           <td>{p.data.zetelsNu}</td>
           <td>{p.data.regering ? 'Regierung' : 'Opposition'}{!p.data.fractie && ' (keine Fraktion)'}</td>
-          <td>{vs.filter((v) => v.data.partij.id === p.id).length}</td>
+          <td>{vs.filter((v) => v.data.partij.id === p.id && v.data.status !== 'onderzoek').length}</td>
+          <td>{offen.get(p.id) ?? 0}</td>
         </tr>
       ))}
     </tbody>
   </table></div>
-  <p class="klein">Quellen: Bundeswahlleiterin (endgültiges Ergebnis der Bundestagswahl 2025) und Sitzverteilung des Bundestags, Stand 14. November 2026. Drei Abgeordnete sind fraktionslos; zwei davon wurden für die AfD gewählt.</p>
+  <p class="klein">Quellen: Bundeswahlleiterin (endgültiges Ergebnis der Bundestagswahl 2025) und Sitzverteilung des Bundestags, Stand 14. November 2026. Drei Abgeordnete sind fraktionslos; zwei davon wurden für die AfD gewählt. Wie die Sitze verteilt werden: <a href="/rechner/sitzverteilung/">Rechner</a>.</p>
 </Basis>

@@ -1,0 +1,111 @@
+---
+import Basis from '../../../layouts/Basis.astro';
+import Karte from '../../../components/Karte.astro';
+import Statusleiste from '../../../components/Statusleiste.astro';
+import Faktenkarte from '../../../components/Faktenkarte.astro';
+import { parteien, versprechen } from '../../../lib/daten';
+import { offeneJePartei, stand, prozentErlaubt, prozent } from '../../../lib/auswertung';
+import { pruefungen } from '../../../lib/pruefungen';
+import { THEMA_LABEL, datumLang, zitat } from '../../../lib/begriffe';
+import { getEntry } from 'astro:content';
+import { VORSCHAU } from '../../../lib/daten';
+export async function getStaticPaths() {
+  return (await parteien()).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const eigene = (await versprechen()).filter((v) => v.data.partij.id === p.id);
+const kern = eigene.filter((v) => v.data.kern);
+const offen = (await offeneJePartei()).get(p.id) ?? 0;
+const s = stand(eigene, offen);
+const checks = (await pruefungen()).filter((c) => c.data.partij?.id === p.id);
+const kandidaten = VORSCHAU ? await getEntry('kernkandidaten', p.id) : undefined;
+const pdf = (seite: number, pdfSeite?: number) => `${p.data.programma.url}#page=${pdfSeite ?? seite + p.data.programma.paginaVerschuiving}`;
+const kernBewertet = kern.filter((v) => v.data.status !== 'onderzoek');
+const kernUmgesetzt = kernBewertet.filter((v) => v.data.status === 'nagekomen').length;
+const weitere = eigene.filter((v) => !v.data.kern);
+const themen = [...new Set(weitere.map((v) => v.data.thema))];
+const stichtag = eigene.reduce((m, v) => (v.data.bijgewerkt > m ? v.data.bijgewerkt : m), '');
+---
+<Basis titel={p.data.naam}>
+  <h1>{p.data.naam}</h1>
+  <p class="meta">{p.data.zetelsVerkiezing} {p.data.zetelsVerkiezing === 1 ? 'Sitz' : 'Sitze'} bei der Wahl am 23. Februar 2025 · heute {p.data.zetelsNu} · {p.data.regering ? 'Regierung' : 'Opposition'}{!p.data.fractie && ' · keine Fraktion'}</p>
+  {p.data.hinweis && <p>{p.data.hinweis}</p>}
+  <p>Wahlprogramm: <a href={p.data.programma.url}>{p.data.programma.titel}</a> ({p.data.programma.paginas} Seiten, PDF auf der Seite der Partei){p.data.programma.beschlossen && `. Beschlossen: ${p.data.programma.beschlossen}`}.</p>
+
+  <h2>Faktenkarte</h2>
+  <Faktenkarte p={p} eigene={eigene} offen={offen} checks={checks} />
+
+  <h2>Wie es steht</h2>
+  {s.bewertet > 0 && (
+    <p>
+      Von {s.bewertet} bewerteten Versprechen {p.data.regering ? '' : 'dieser Oppositionspartei '}sind {s.status.nagekomen ?? 0} umgesetzt
+      {prozentErlaubt(s) && ` (${prozent(s.status.nagekomen ?? 0, s.bewertet)})`}{(s.status.deels ?? 0) > 0 && ` und ${s.status.deels} teilweise umgesetzt`}.
+      {s.nochNichtFertig > 0 && ` ${s.nochNichtFertig} sind noch nicht fertig.`} Stand: {datumLang(stichtag)}.
+    </p>
+  )}
+  {!p.data.regering && s.bewertet > 0 && <p class="klein">Eine Oppositionspartei kann ihre Versprechen kaum allein umsetzen. Wir zeigen trotzdem, was aus ihnen wurde, nach denselben Regeln.</p>}
+  <Statusleiste s={s} filter={`partei=${p.id}`} />
+
+  {kernBewertet.length >= 3 && (
+    <section class="hinweis" id="raten">
+      <h2>Was denken Sie?</h2>
+      <p>Wie viele der {kernBewertet.length} bewerteten Kernversprechen von {p.data.kort} sind umgesetzt?</p>
+      <form id="raten-form" class="filter">
+        <label>Ihre Schätzung <input type="number" name="tipp" min="0" max={kernBewertet.length} value="0" style="width:5rem" /></label>
+        <button type="submit" class="knopf">Auflösen</button>
+      </form>
+      <p id="raten-ergebnis" aria-live="polite" data-wert={kernUmgesetzt} data-von={kernBewertet.length}></p>
+      <p class="klein">Ihre Schätzung bleibt in Ihrem Browser.</p>
+    </section>
+  )}
+
+  <h2>Kernversprechen</h2>
+  <p class="klein">Höchstens zehn, nach einer festen Regel ausgewählt: die ersten prüfbaren Versprechen aus dem Vorspann und den Kapitelanfängen, in der Reihenfolge des Programms. <a href="/methode/#kernversprechen">Mehr zur Regel</a></p>
+  {kern.length === 0 ? <p>Noch keine veröffentlicht.</p> : <ul class="karten">{kern.map((v) => <Karte v={v} />)}</ul>}
+
+  {kandidaten && (
+    <section class="hinweis">
+      <h2>Arbeitsliste: Ergebnis der Kernregel</h2>
+      <p class="klein">Nur in der Vorschau. Diese Liste muss ein Mensch prüfen, bevor daraus Kernversprechen werden.</p>
+      <p>{kandidaten.data.gezaehlt}</p>
+      {kandidaten.data.offen && <p><strong>Offen:</strong> {kandidaten.data.offen}</p>}
+      <ol>
+        {kandidaten.data.kandidaten.map((k) => (
+          <li value={k.nr}>
+            {zitat(k.citaat)} <span class="klein">(<a href={pdf(k.pagina, k.pdfPagina)}>S. {k.pagina}</a>, {k.kapitel})</span>
+            {k.zweifel && <span class="klein"> · Zweifelsfall: {k.zweifel}</span>}
+            {k.hinweis && <span class="klein"> · {k.hinweis}</span>}
+            {k.versprechen && <span class="klein"> · <a href={`/versprechen/${k.versprechen.id}/`}>bereits ausgearbeitet</a></span>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {themen.length > 0 && (
+    <>
+      <h2>Weitere Versprechen nach Thema</h2>
+      {themen.map((t) => (
+        <section>
+          <h3>{THEMA_LABEL[t]}</h3>
+          <ul class="karten">{weitere.filter((v) => v.data.thema === t).map((v) => <Karte v={v} />)}</ul>
+        </section>
+      ))}
+    </>
+  )}
+  <p><a href={`/parteien/${p.id}/gesagt-und-getan/`}>Alles auf einer Seite</a> · <a href="/parteien/">Alle Parteien</a></p>
+</Basis>
+<script>
+  const form = document.getElementById('raten-form') as HTMLFormElement | null;
+  const aus = document.getElementById('raten-ergebnis');
+  if (form && aus) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tipp = Number(new FormData(form).get('tipp'));
+      const wert = Number(aus.dataset.wert);
+      const von = aus.dataset.von;
+      const diff = tipp - wert;
+      aus.textContent = `Umgesetzt sind ${wert} von ${von}. ${diff === 0 ? 'Genau getroffen.' : diff > 0 ? `Sie lagen ${diff} zu hoch.` : `Sie lagen ${-diff} zu niedrig.`} Die einzelnen Fälle stehen unten.`;
+    });
+  }
+</script>

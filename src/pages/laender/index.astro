@@ -1,0 +1,26 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import { versprechen } from '../../lib/daten';
+import { abgeordnete } from '../../lib/offen';
+import { LAENDER, BUNDESRAT_STIMMEN } from '../../lib/laender';
+const vs = await versprechen();
+const mitVersprechen = LAENDER.filter((l) => vs.some((v) => v.data.regio.includes(l.id))).length;
+---
+<Basis titel="Nach Bundesland">
+  <h1>Nach Bundesland</h1>
+  <p class="einleitung">Welche Versprechen betreffen Ihr Land besonders? Wer vertritt es im Bundestag, und wie viel Gewicht hat es im Bundesrat?</p>
+  <p>{mitVersprechen} von 16 Ländern haben zurzeit Versprechen, die sie besonders betreffen. Die meisten Versprechen gelten für ganz Deutschland; sie stehen unter <a href="/versprechen/">Alle Versprechen</a>.</p>
+  <ul class="kacheln">
+    {LAENDER.map((l) => {
+      const n = vs.filter((v) => v.data.regio.includes(l.id)).length;
+      const mdb = abgeordnete.abgeordnete.filter((a) => a.land === l.name).length;
+      return (
+        <li>
+          <a href={`/laender/${l.id}/`}><strong>{l.name}</strong></a>
+          <span class="klein" style="display:block">{n === 0 ? 'noch keine Versprechen' : n === 1 ? '1 Versprechen' : `${n} Versprechen`} · {mdb} Abgeordnete · {l.bundesratStimmen} von {BUNDESRAT_STIMMEN} Stimmen im Bundesrat</span>
+        </li>
+      );
+    })}
+  </ul>
+  <p class="klein">Ein Versprechen ordnen wir einem Land nur zu, wenn das Wahlprogramm das Land oder einen Ort darin nennt oder wenn die Maßnahme nach amtlichen Quellen vor allem dort wirkt.</p>
+</Basis>

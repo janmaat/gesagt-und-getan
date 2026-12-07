@@ -1,0 +1,67 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import Karte from '../../components/Karte.astro';
+import { parteien, versprechen } from '../../lib/daten';
+import { abgeordnete, FRAKTIONEN } from '../../lib/offen';
+import { LAENDER, BUNDESRAT_STIMMEN, BUNDESRAT_MEHRHEIT, BUNDESRAT_ZUSAMMENSETZUNG, type Land } from '../../lib/laender';
+import { THEMA_LABEL, datumLang } from '../../lib/begriffe';
+export function getStaticPaths() {
+  return LAENDER.map((l) => ({ params: { id: l.id }, props: { l } }));
+}
+const { l } = Astro.props as { l: Land };
+const ps = await parteien();
+const parteiVon = new Map(ps.map((p) => [p.id, p]));
+const alle = await versprechen();
+const eigene = alle.filter((v) => v.data.regio.includes(l.id));
+const themen = [...new Set(eigene.map((v) => v.data.thema))];
+const laenderSache = alle.filter((v) => v.data.ebene === 'laender' || v.data.ebene === 'gemischt' || v.data.waaromAnders?.reden === 'laender');
+const bald = eigene.filter((v) => v.data.verwachtBesluit).sort((a, b) => (a.data.verwachtBesluit!.datum ?? '9').localeCompare(b.data.verwachtBesluit!.datum ?? '9'));
+const mdb = abgeordnete.abgeordnete.filter((a) => a.land === l.name);
+const fraktionsName: Record<string, string> = { 'cdu-csu': 'CDU/CSU', afd: 'AfD', spd: 'SPD', gruene: 'Bündnis 90/Die Grünen', linke: 'Die Linke', fraktionslos: 'fraktionslos' };
+---
+<Basis titel={l.name}>
+  <p class="meta"><a href="/laender/">Nach Bundesland</a></p>
+  <h1>{l.name}</h1>
+  <p class="einleitung">{eigene.length === 0 ? `Noch keine veröffentlichten Versprechen, die ${l.name} besonders betreffen.` : `${eigene.length} ${eigene.length === 1 ? 'Versprechen betrifft' : 'Versprechen betreffen'} ${l.name} besonders.`}</p>
+
+  {themen.map((t) => (
+    <section>
+      <h2>{THEMA_LABEL[t]}</h2>
+      <ul class="karten">{eigene.filter((v) => v.data.thema === t).map((v) => <Karte v={v} partei={parteiVon.get(v.data.partij.id)} />)}</ul>
+    </section>
+  ))}
+
+  {bald.length > 0 && (
+    <>
+      <h2>Bald entschieden</h2>
+      <ul>{bald.map((v) => <li><strong>{v.data.verwachtBesluit!.datum ? datumLang(v.data.verwachtBesluit!.datum) : v.data.verwachtBesluit!.moment}</strong>: <a href={`/versprechen/${v.id}/`}>{v.data.titel}</a> <span class="klein">({v.data.verwachtBesluit!.bron})</span></li>)}</ul>
+    </>
+  )}
+
+  <h2>Im Bundestag</h2>
+  <p>Aus {l.name} kommen {mdb.length} der {abgeordnete.abgeordnete.length} Abgeordneten, {mdb.filter((a) => a.direkt).length} davon mit einem gewonnenen Wahlkreis.</p>
+  <div class="tabelle"><table>
+    <thead><tr><th>Fraktion</th><th>Abgeordnete</th><th>davon Wahlkreis</th></tr></thead>
+    <tbody>
+      {FRAKTIONEN.map((f) => {
+        const n = mdb.filter((a) => a.fraktion === fraktionsName[f.id]);
+        return n.length > 0 && <tr><td>{f.name}</td><td>{n.length}</td><td>{n.filter((a) => a.direkt).length}</td></tr>;
+      })}
+    </tbody>
+  </table></div>
+  <p><a href={`/abgeordnete/?land=${encodeURIComponent(l.name)}`}>Alle Abgeordneten aus {l.name}</a></p>
+  <p class="klein">Quelle: <a href={abgeordnete.quelle}>Deutscher Bundestag</a>, abgerufen am {datumLang(abgeordnete.stand)}.</p>
+
+  <h2>Im Bundesrat</h2>
+  <p>{l.name} hat {l.bundesratStimmen} von {BUNDESRAT_STIMMEN} Stimmen im Bundesrat. Ein Beschluss braucht {BUNDESRAT_MEHRHEIT} Ja-Stimmen. Die Landesregierung gibt die Stimmen einheitlich ab; ist sie sich nicht einig, enthält sie sich meist, und das wirkt wie ein Nein.</p>
+  <p>Welche Parteien in {l.name} regieren: <a href={BUNDESRAT_ZUSAMMENSETZUNG}>Übersicht des Bundesrats</a> · Landesregierung: <a href={l.portal}>{new URL(l.portal).hostname}</a></p>
+  <p><a href="/rechner/mehrheiten/">Mehrheiten im Bundesrat ausrechnen</a></p>
+
+  {laenderSache.length > 0 && (
+    <>
+      <h2>Versprechen, bei denen die Länder mitentscheiden</h2>
+      <p class="klein">Hier kann der Bund nicht allein entscheiden. Das gilt für alle Länder, auch für {l.name}.</p>
+      <ul>{laenderSache.map((v) => <li><a href={`/versprechen/${v.id}/`}>{parteiVon.get(v.data.partij.id)?.data.kort}: {v.data.titel}</a></li>)}</ul>
+    </>
+  )}
+</Basis>

@@ -1,0 +1,123 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import { verteile, WAHL_2025 } from '../../lib/sitzverteilung';
+import { datumLang, zahl } from '../../lib/begriffe';
+
+// Probe beim Bauen: Die Rechnung muss das amtliche Ergebnis 2025 genau treffen.
+const probe = verteile(WAHL_2025.parteien);
+for (const p of probe.parteien) {
+  const amtlich = WAHL_2025.sitzeAmtlich[p.name] ?? 0;
+  if (p.sitze !== amtlich) throw new Error(`Sitzverteilung: ${p.name} ${p.sitze} statt amtlich ${amtlich}`);
+}
+if (probe.gueltig !== WAHL_2025.gueltig) throw new Error('Sitzverteilung: Summe der gültigen Zweitstimmen stimmt nicht');
+const startwerte = JSON.stringify(WAHL_2025.parteien);
+---
+<Basis titel="Sitzverteilung im Bundestag" beschreibung="Rechner: Wie werden die 630 Sitze im Bundestag verteilt? Mit dem amtlichen Ergebnis der Bundestagswahl 2025.">
+  <h1>Sitzverteilung im Bundestag</h1>
+  <p class="einleitung">Geben Sie Zweitstimmen ein und sehen Sie, wie die 630 Sitze verteilt werden. Zum Start steht das amtliche Ergebnis der Bundestagswahl vom 23. Februar 2025 im Rechner.</p>
+
+  <form id="rechner" class="eingabe" aria-describedby="rechner-hilfe">
+    <p id="rechner-hilfe" class="klein">Stimmen als ganze Zahlen oder als Prozent mit Komma (z. B. „12,5 %“). Wahlkreise brauchen Sie nur für die Grundmandatsklausel.</p>
+    <div class="tabelle"><table>
+      <thead><tr><th>Partei</th><th>Zweitstimmen</th><th>Wahlkreise</th><th>Minderheit</th><th>Anteil</th><th>Sitze</th><th><span class="sr">Balken</span></th></tr></thead>
+      <tbody id="zeilen"></tbody>
+    </table></div>
+    <p>
+      <label>Sitze im Bundestag <input type="number" id="sitze" min="1" max="2000" value="630" /></label>
+      <label>Sperrklausel in Prozent <input type="number" id="huerde" min="0" max="20" step="0.5" value="5" /></label>
+    </p>
+    <p>
+      <button type="button" class="knopf knopf-leise" id="zuruecksetzen">Ergebnis 2025 wiederherstellen</button>
+      <button type="button" class="knopf knopf-leise" id="neue-partei">Partei hinzufügen</button>
+    </p>
+  </form>
+  <p id="zusammenfassung" aria-live="polite" class="einleitung"></p>
+
+  <noscript><p class="hinweis">Der Rechner braucht JavaScript. Das amtliche Ergebnis 2025: CDU 164, AfD 152, SPD 120, Grüne 85, Linke 64, CSU 44, SSW 1 Sitz.</p></noscript>
+
+  <h2>So wird gerechnet</h2>
+  <ol>
+    <li><strong>Wer bekommt Sitze?</strong> Parteien mit mindestens 5 Prozent der gültigen Zweitstimmen. Außerdem Parteien mit mindestens drei gewonnenen Wahlkreisen (Grundmandatsklausel) und Parteien nationaler Minderheiten wie der SSW.</li>
+    <li><strong>Verteilung:</strong> Die Stimmen dieser Parteien werden durch einen gemeinsamen Divisor geteilt und normal gerundet (Verfahren Sainte-Laguë/Schepers). Der Divisor wird so gewählt, dass genau 630 Sitze herauskommen.</li>
+    <li><strong>Wahlkreise:</strong> Seit 2023 gibt es keine Überhang- und Ausgleichsmandate mehr. Gewinnt eine Partei in einem Land mehr Wahlkreise, als ihr dort Sitze zustehen, gehen die Wahlkreise mit dem schwächsten Ergebnis leer aus (Zweitstimmendeckung). An der Zahl der Sitze je Partei ändert das nichts.</li>
+  </ol>
+  <p class="klein">Vereinfacht: Der Rechner verteilt nur auf die Parteien im Bund, nicht weiter auf die Länder. CDU und CSU sind zwei Parteien und werden getrennt gerechnet; im Bundestag bilden sie eine Fraktion. Grundlage: Bundeswahlgesetz in der Fassung vom 8. Juni 2023 und Urteil des Bundesverfassungsgerichts vom 30. Juli 2024 (2 BvF 1/23), das die Grundmandatsklausel bis zu einer Neuregelung weiter gelten lässt.</p>
+  <p class="klein">Stimmen: <a href={WAHL_2025.quelle}>Die Bundeswahlleiterin, endgültiges Ergebnis</a>, abgerufen am {datumLang(WAHL_2025.abgerufen)}. {zahl(WAHL_2025.gueltig)} gültige Zweitstimmen. Parteien unter 0,1 Prozent sind als „Andere“ zusammengefasst. Beim Bauen dieser Seite prüfen wir, dass der Rechner das amtliche Ergebnis genau trifft.</p>
+  <p><a href="/rechner/mehrheiten/">Weiter: Mehrheiten im Bundestag und im Bundesrat</a></p>
+  <script type="application/json" id="startwerte" set:html={startwerte}></script>
+</Basis>
+<style>
+  .sr { position: absolute; left: -9999px; }
+  td input[type="text"] { width: 10rem; text-align: left; }
+  td input[type="number"] { width: 5rem; }
+  .ohne { color: var(--text-leise); }
+</style>
+<script>
+  import { verteile, type ParteiEingabe } from '../../lib/sitzverteilung';
+  const start: ParteiEingabe[] = JSON.parse(document.getElementById('startwerte')!.textContent!);
+  const zeilen = document.getElementById('zeilen')!;
+  const sitzeFeld = document.getElementById('sitze') as HTMLInputElement;
+  const huerdeFeld = document.getElementById('huerde') as HTMLInputElement;
+  const ausgabe = document.getElementById('zusammenfassung')!;
+  const de = new Intl.NumberFormat('de-DE');
+  const pz = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  function zeile(p: ParteiEingabe) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" aria-label="Name der Partei" class="name"></td>
+      <td><input type="text" inputmode="decimal" aria-label="Zweitstimmen" class="stimmen"></td>
+      <td><input type="number" min="0" max="299" aria-label="Gewonnene Wahlkreise" class="wk"></td>
+      <td><input type="checkbox" aria-label="Partei einer nationalen Minderheit" class="min"></td>
+      <td class="anteil nowrap"></td><td class="sitzzahl"></td><td style="width:30%"><span class="balken"></span></td>`;
+    (tr.querySelector('.name') as HTMLInputElement).value = p.name;
+    (tr.querySelector('.stimmen') as HTMLInputElement).value = de.format(p.stimmen);
+    (tr.querySelector('.wk') as HTMLInputElement).value = String(p.wahlkreise ?? 0);
+    (tr.querySelector('.min') as HTMLInputElement).checked = !!p.minderheit;
+    zeilen.append(tr);
+  }
+
+  /** „12,5 %“ → Anteil; „1.234.567“ → Stimmen. Prozent werden auf 10 Mio. Stimmen umgerechnet. */
+  function lies(text: string): number {
+    const t = text.trim();
+    if (t.endsWith('%')) return Math.round(parseFloat(t.replace('%', '').replace(/\./g, '').replace(',', '.')) * 100_000) || 0;
+    return parseInt(t.replace(/[.\s]/g, ''), 10) || 0;
+  }
+
+  function rechne() {
+    const eingaben: ParteiEingabe[] = Array.from(zeilen.rows).map((tr) => ({
+      name: (tr.querySelector('.name') as HTMLInputElement).value || 'Partei',
+      stimmen: lies((tr.querySelector('.stimmen') as HTMLInputElement).value),
+      wahlkreise: parseInt((tr.querySelector('.wk') as HTMLInputElement).value, 10) || 0,
+      minderheit: (tr.querySelector('.min') as HTMLInputElement).checked,
+    }));
+    const sitze = Math.max(1, Math.min(2000, parseInt(sitzeFeld.value, 10) || 630));
+    const e = verteile(eingaben, sitze, (parseFloat(huerdeFeld.value) || 0) / 100);
+    const max = Math.max(1, ...e.parteien.map((p) => p.sitze));
+    e.parteien.forEach((p, i) => {
+      const tr = zeilen.rows[i];
+      tr.querySelector('.anteil')!.textContent = `${pz.format(p.anteil * 100)} %`;
+      tr.querySelector('.sitzzahl')!.textContent = p.beruecksichtigt ? String(p.sitze) : '–';
+      (tr.querySelector('.balken') as HTMLElement).style.width = `${(p.sitze / max) * 100}%`;
+      tr.classList.toggle('ohne', !p.beruecksichtigt);
+      tr.title = p.grund === 'grundmandat' ? 'über die Grundmandatsklausel' : p.grund === 'minderheit' ? 'als Partei einer nationalen Minderheit' : p.grund === 'unter-huerde' ? 'unter der Sperrklausel' : '';
+    });
+    const drin = e.parteien.filter((p) => p.sitze > 0).sort((a, b) => b.sitze - a.sitze);
+    const verloren = e.gueltig - e.beruecksichtigteStimmen;
+    ausgabe.textContent = drin.length
+      ? `${drin.map((p) => `${p.name} ${p.sitze}`).join(', ')}. Für eine Mehrheit braucht man ${e.mehrheit} von ${sitze} Sitzen. ${pz.format((verloren / (e.gueltig || 1)) * 100)} Prozent der Stimmen bleiben ohne Sitz.`
+      : 'Noch keine Partei über der Sperrklausel.';
+  }
+
+  function laden(liste: ParteiEingabe[]) {
+    zeilen.replaceChildren();
+    liste.forEach(zeile);
+    sitzeFeld.value = '630';
+    huerdeFeld.value = '5';
+    rechne();
+  }
+  document.getElementById('rechner')!.addEventListener('input', rechne);
+  document.getElementById('zuruecksetzen')!.addEventListener('click', () => laden(start));
+  document.getElementById('neue-partei')!.addEventListener('click', () => { zeile({ name: 'Neue Partei', stimmen: 0 }); rechne(); });
+  laden(start);
+</script>

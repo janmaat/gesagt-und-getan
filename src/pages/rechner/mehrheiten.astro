@@ -1,0 +1,60 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import { abgeordnete } from '../../lib/offen';
+import { LAENDER, BUNDESRAT_STIMMEN, BUNDESRAT_MEHRHEIT, BUNDESRAT_ZUSAMMENSETZUNG } from '../../lib/laender';
+import { datumLang } from '../../lib/begriffe';
+
+const reihenfolge = ['CDU/CSU', 'AfD', 'SPD', 'Bündnis 90/Die Grünen', 'Die Linke', 'fraktionslos'];
+const zaehlung = new Map<string, number>();
+for (const a of abgeordnete.abgeordnete) zaehlung.set(a.fraktion, (zaehlung.get(a.fraktion) ?? 0) + 1);
+const fraktionen = [...zaehlung.entries()].sort((a, b) => reihenfolge.indexOf(a[0]) - reihenfolge.indexOf(b[0]));
+const mitglieder = abgeordnete.abgeordnete.length;
+const mehrheit = Math.floor(mitglieder / 2) + 1;
+const zweiDrittel = Math.ceil((mitglieder * 2) / 3);
+const brZweiDrittel = Math.ceil((BUNDESRAT_STIMMEN * 2) / 3);
+---
+<Basis titel="Mehrheiten im Bundestag und im Bundesrat">
+  <h1>Mehrheiten im Bundestag und im Bundesrat</h1>
+  <p class="einleitung">Kreuzen Sie an, wer zustimmt. Der Rechner zeigt, ob das für eine Mehrheit reicht.</p>
+  <p class="klein">Wir sagen nicht voraus, wer mit wem zusammenarbeitet. Der Rechner zählt nur Sitze und Stimmen.</p>
+
+  <h2>Bundestag</h2>
+  <p>Der Bundestag hat zurzeit {mitglieder} Mitglieder. Die Mehrheit der Mitglieder (Kanzlermehrheit) sind {mehrheit} Stimmen; für eine Änderung des Grundgesetzes braucht es zwei Drittel, also {zweiDrittel}. Für die meisten Gesetze reicht die Mehrheit der abgegebenen Stimmen.</p>
+  <fieldset id="bt" class="karte">
+    <legend>Fraktionen, die zustimmen</legend>
+    {fraktionen.map(([name, n]) => (
+      <label style="display:block"><input type="checkbox" value={n} /> {name} ({n})</label>
+    ))}
+    <p id="bt-ergebnis" aria-live="polite"><strong>0 von {mitglieder}</strong></p>
+  </fieldset>
+  <p class="klein">Quelle: <a href={abgeordnete.quelle}>Sitzverteilung, Deutscher Bundestag</a>, abgerufen am {datumLang(abgeordnete.stand)}. Wird jede Woche neu abgerufen.</p>
+
+  <h2>Bundesrat</h2>
+  <p>Im Bundesrat haben die 16 Länder zusammen {BUNDESRAT_STIMMEN} Stimmen, je nach Einwohnerzahl 3 bis 6 (Artikel 51 Grundgesetz). Ein Land stimmt immer einheitlich ab. Ein Beschluss braucht mindestens {BUNDESRAT_MEHRHEIT} Ja-Stimmen; eine Enthaltung wirkt also wie ein Nein. Für eine Grundgesetzänderung braucht es {brZweiDrittel}.</p>
+  <fieldset id="br" class="karte">
+    <legend>Länder, die zustimmen</legend>
+    <div class="inhalt-liste">
+      {LAENDER.map((l) => (
+        <label style="display:block"><input type="checkbox" value={l.bundesratStimmen} /> {l.name} ({l.bundesratStimmen})</label>
+      ))}
+    </div>
+    <p id="br-ergebnis" aria-live="polite"><strong>0 von {BUNDESRAT_STIMMEN}</strong></p>
+  </fieldset>
+  <p class="klein">Welche Parteien in welchem Land regieren, steht beim <a href={BUNDESRAT_ZUSAMMENSETZUNG}>Bundesrat</a>. Mehr über die Länder: <a href="/laender/">Nach Bundesland</a>. Wie ein Gesetz entsteht: <a href="/erklaert/gesetzgebung/">Einfach erklärt</a>.</p>
+  <script type="application/json" id="grenzen" set:html={JSON.stringify({ bt: [mitglieder, mehrheit, zweiDrittel], br: [BUNDESRAT_STIMMEN, BUNDESRAT_MEHRHEIT, brZweiDrittel] })}></script>
+</Basis>
+<script>
+  const g = JSON.parse(document.getElementById('grenzen')!.textContent!) as Record<string, [number, number, number]>;
+  for (const id of ['bt', 'br']) {
+    const feld = document.getElementById(id)!;
+    const aus = document.getElementById(`${id}-ergebnis`)!;
+    const [gesamt, mehrheit, zwei] = g[id];
+    const rechne = () => {
+      const n = Array.from(feld.querySelectorAll<HTMLInputElement>('input:checked')).reduce((s, i) => s + Number(i.value), 0);
+      const urteil = n >= zwei ? 'Zwei-Drittel-Mehrheit' : n >= mehrheit ? 'Mehrheit' : `keine Mehrheit, es fehlen ${mehrheit - n}`;
+      aus.innerHTML = `<strong>${n} von ${gesamt}</strong>: ${urteil}.`;
+    };
+    feld.addEventListener('change', rechne);
+    rechne();
+  }
+</script>
