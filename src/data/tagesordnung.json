@@ -1,145 +1,259 @@
 {
-  "stand": "2026-11-16",
+  "stand": "2026-12-14",
   "quelle": "https://www.bundestag.de/parlament/plenum/tagesordnungen",
   "sitzungen": [
     {
-      "nummer": 110,
-      "datum": "24. November 2026",
+      "nummer": 117,
+      "datum": "16. Dezember 2026",
       "punkte": [
         {
-          "zeit": "10:00",
+          "zeit": "14:00",
           "top": "",
           "titel": "Sitzungseröffnung",
           "drucksachen": [],
           "status": "folgt"
         },
         {
-          "zeit": "10:00",
-          "top": "I",
-          "titel": "Haushaltsgesetz 2027",
+          "zeit": "14:00",
+          "top": "1",
+          "titel": "Regierungserklärung zum Europäischen Rat",
+          "drucksachen": [],
+          "status": "folgt"
+        },
+        {
+          "zeit": "16:10",
+          "top": "2",
+          "titel": "Befragung der Bundesregierung (BMAS und BMLEH)",
+          "drucksachen": [],
+          "status": "folgt"
+        },
+        {
+          "zeit": "17:50",
+          "top": "3",
+          "titel": "Fragestunde",
+          "drucksachen": [],
+          "status": "folgt"
+        },
+        {
+          "zeit": "18:35",
+          "top": "4",
+          "titel": "Strafrechtlicher Schutz des Gemeinwesens",
           "drucksachen": [
-            "21/7300",
-            "21/7302",
-            "21/7650",
-            "21/7301",
-            "21/9064"
+            "21/9647"
           ],
           "status": "folgt"
         },
         {
-          "zeit": "10:05",
-          "top": "Epl 01, 02, 03",
-          "titel": "Bundespräsident und Bundespräsidialamt, Bundestag, Bundesrat",
+          "zeit": "19:10",
+          "top": "5",
+          "titel": "Energiesteuersenkung für Kraftstoffe",
+          "drucksachen": [],
+          "status": "folgt"
+        },
+        {
+          "zeit": "19:45",
+          "top": "6",
+          "titel": "Schutz von Opfern häuslicher Gewalt im familiengerichtl. Verfahren",
           "drucksachen": [
-            "21/9062",
-            "21/9002"
+            "21/9648"
+          ],
+          "status": "folgt"
+        },
+        {
+          "zeit": "20:20",
+          "top": "7",
+          "titel": "Gesundheitsversorgung",
+          "drucksachen": [
+            "21/6793",
+            "21/9454"
+          ],
+          "status": "folgt"
+        },
+        {
+          "zeit": "20:55",
+          "top": "",
+          "titel": "Sitzungsende",
+          "drucksachen": [],
+          "status": "folgt"
+        }
+      ]
+    },
+    {
+      "nummer": 118,
+      "datum": "17. Dezember 2026",
+      "punkte": [
+        {
+          "zeit": "09:00",
+          "top": "",
+          "titel": "Sitzungseröffnung",
+          "drucksachen": [],
+          "status": "folgt"
+        },
+        {
+          "zeit": "09:00",
+          "top": "8",
+          "titel": "Änderung des Telekommunikationsgesetzes",
+          "drucksachen": [
+            "21/8277"
           ],
           "status": "folgt"
         },
         {
           "zeit": "10:10",
-          "top": "Epl 08, 20",
-          "titel": "Finanzen, Bundesrechnungshof",
+          "top": "9",
+          "titel": "Teilhabe in ländlichen Räumen, Kommunalpolitik",
           "drucksachen": [
-            "21/9008",
-            "21/9062"
+            "21/9352",
+            "21/4393",
+            "21/6856",
+            "21/9492"
           ],
           "status": "folgt"
         },
         {
-          "zeit": "11:55",
-          "top": "Epl 24",
-          "titel": "Digitales und Staatsmodernisierung",
-          "drucksachen": [
-            "21/9062"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "13:40",
-          "top": "Epl 16",
-          "titel": "Umwelt, Klimaschutz, Naturschutz und nukleare Sicherheit",
-          "drucksachen": [
-            "21/9062"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "15:25",
-          "top": "Epl 15",
-          "titel": "Gesundheit",
-          "drucksachen": [
-            "21/9062"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "17:10",
-          "top": "Epl 30",
-          "titel": "Forschung, Technologie und Raumfahrt",
-          "drucksachen": [
-            "21/9062"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "18:50",
-          "top": "",
-          "titel": "Sitzungsende",
-          "drucksachen": [],
-          "status": "folgt"
-        }
-      ]
-    },
-    {
-      "nummer": 111,
-      "datum": "25. November 2026",
-      "punkte": [
-        {
-          "zeit": "09:00",
-          "top": "",
-          "titel": "Sitzungseröffnung",
+          "zeit": "11:20",
+          "top": "27",
+          "titel": "Überweisungen im vereinfachten Verfahren",
           "drucksachen": [],
           "status": "folgt"
         },
         {
-          "zeit": "09:00",
-          "top": "Epl 04",
-          "titel": "Bundeskanzler und Bundeskanzleramt, Unabhängiger Kontrollrat",
+          "zeit": "11:25",
+          "top": "28",
+          "titel": "Abschließende Beratungen ohne Aussprache",
           "drucksachen": [
-            "21/9062"
+            "21/2909",
+            "21/3968",
+            "21/5755",
+            "21/7032",
+            "21/9659",
+            "21/9660",
+            "21/9661",
+            "21/9662",
+            "21/9663",
+            "21/9664",
+            "21/9665",
+            "21/9666"
           ],
+          "status": "folgt"
+        },
+        {
+          "zeit": "11:40",
+          "top": "10",
+          "titel": "Wahlen zu Gremien",
+          "drucksachen": [],
+          "status": "folgt"
+        },
+        {
+          "zeit": "11:50",
+          "top": "11",
+          "titel": "20 Jahre UN-Behindertenrechtskonvention",
+          "drucksachen": [],
+          "status": "folgt"
+        },
+        {
+          "zeit": "12:25",
+          "top": "12",
+          "titel": "Diplomatische Lösung im Ukraine-Krieg",
+          "drucksachen": [],
           "status": "folgt"
         },
         {
           "zeit": "13:00",
-          "top": "Epl 05",
-          "titel": "Auswärtiges Amt",
+          "top": "13",
+          "titel": "Reservestärkungsgesetz",
           "drucksachen": [
-            "21/9062"
+            "21/8407",
+            "21/9717",
+            "21/9718"
+          ],
+          "status": "folgt"
+        },
+        {
+          "zeit": "13:35",
+          "top": "14",
+          "titel": "Recht auf Wohnen",
+          "drucksachen": [
+            "21/6525"
+          ],
+          "status": "folgt"
+        },
+        {
+          "zeit": "14:10",
+          "top": "15",
+          "titel": "Medizinregister",
+          "drucksachen": [
+            "21/5922",
+            "21/1749",
+            "21/2229"
           ],
           "status": "folgt"
         },
         {
           "zeit": "14:45",
-          "top": "Epl 14",
-          "titel": "Verteidigung",
+          "top": "16",
+          "titel": "Weihnachtstraditionen als Kulturerbe, Religionsfreiheit",
           "drucksachen": [
-            "21/9062"
+            "21/9202"
+          ],
+          "status": "folgt"
+        },
+        {
+          "zeit": "15:20",
+          "top": "17",
+          "titel": "Ablösung des Abfallverbringungsgesetzes",
+          "drucksachen": [
+            "21/8866",
+            "21/9649"
+          ],
+          "status": "folgt"
+        },
+        {
+          "zeit": "15:55",
+          "top": "18",
+          "titel": "Russische Schattenflotte",
+          "drucksachen": [
+            "21/5330",
+            "21/8457"
           ],
           "status": "folgt"
         },
         {
           "zeit": "16:30",
-          "top": "Epl 23",
-          "titel": "Wirtschaftliche Zusammenarbeit und Entwicklung",
+          "top": "19",
+          "titel": "Bundeselterngeld- und Elternzeitgesetz",
           "drucksachen": [
-            "21/9062"
+            "21/7034"
           ],
           "status": "folgt"
         },
         {
-          "zeit": "18:15",
+          "zeit": "16:55",
+          "top": "20",
+          "titel": "Zehn Jahre Friedensabkommen in Kolumbien",
+          "drucksachen": [
+            "21/9076"
+          ],
+          "status": "folgt"
+        },
+        {
+          "zeit": "17:20",
+          "top": "21",
+          "titel": "Überbetriebliche Ausbildung für Schulabgänger",
+          "drucksachen": [
+            "21/9201"
+          ],
+          "status": "folgt"
+        },
+        {
+          "zeit": "17:45",
+          "top": "22",
+          "titel": "Georgienpolitik",
+          "drucksachen": [],
+          "status": "folgt"
+        },
+        {
+          "zeit": "18:10",
           "top": "",
           "titel": "Sitzungsende",
           "drucksachen": [],
@@ -148,8 +262,8 @@
       ]
     },
     {
-      "nummer": 112,
-      "datum": "26. November 2026",
+      "nummer": 119,
+      "datum": "18. Dezember 2026",
       "punkte": [
         {
           "zeit": "09:00",
@@ -160,171 +274,49 @@
         },
         {
           "zeit": "09:00",
-          "top": "Epl 06, 21",
-          "titel": "Inneres, Datenschutz, Informationsfreiheit",
+          "top": "23",
+          "titel": "Rentenpolitik",
           "drucksachen": [
-            "21/9062"
+            "21/8388",
+            "21/8389",
+            "21/8390",
+            "21/9006",
+            "21/2708",
+            "21/6852"
+          ],
+          "status": "folgt"
+        },
+        {
+          "zeit": "10:10",
+          "top": "24",
+          "titel": "Schutz vor digitaler Gewalt",
+          "drucksachen": [
+            "21/9650"
           ],
           "status": "folgt"
         },
         {
           "zeit": "10:45",
-          "top": "Epl 07, 19",
-          "titel": "Justiz und Verbraucherschutz, Bundesverfassungsgericht",
+          "top": "25",
+          "titel": "E-Mobilitätsförderung, EU-Wettbewerbsfähigkeitsfonds",
           "drucksachen": [
-            "21/9062"
+            "21/4952",
+            "21/6831",
+            "21/5754",
+            "21/6524",
+            "21/9296"
           ],
           "status": "folgt"
         },
         {
-          "zeit": "12:30",
-          "top": "IV",
-          "titel": "Überweisung im vereinfachten Verfahren",
+          "zeit": "11:20",
+          "top": "26",
+          "titel": "Jugendkriminalität",
           "drucksachen": [],
           "status": "folgt"
         },
         {
-          "zeit": "12:35",
-          "top": "V",
-          "titel": "Abschließende Beratungen ohne Aussprache",
-          "drucksachen": [
-            "21/8373",
-            "21/1577",
-            "21/6659",
-            "21/9119",
-            "21/9120",
-            "21/9121",
-            "21/9122",
-            "21/9123",
-            "21/9124",
-            "21/9125",
-            "21/9126",
-            "21/9127",
-            "21/9128",
-            "21/9129",
-            "21/9130",
-            "21/9131",
-            "21/9132",
-            "21/9133"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "12:50",
-          "top": "Epl 09",
-          "titel": "Wirtschaft und Energie",
-          "drucksachen": [
-            "21/9062"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "14:35",
-          "top": "Epl 25",
-          "titel": "Wohnen, Stadtentwicklung und Bauwesen",
-          "drucksachen": [
-            "21/9062"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "16:20",
-          "top": "Epl 10",
-          "titel": "Landwirtschaft, Ernährung und Heimat",
-          "drucksachen": [
-            "21/9062"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "18:05",
-          "top": "Epl 17",
-          "titel": "Bildung, Familie, Senioren, Frauen und Jugend",
-          "drucksachen": [
-            "21/9062"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "19:50",
-          "top": "",
-          "titel": "Sitzungsende",
-          "drucksachen": [],
-          "status": "folgt"
-        }
-      ]
-    },
-    {
-      "nummer": 113,
-      "datum": "27. November 2026",
-      "punkte": [
-        {
-          "zeit": "09:00",
-          "top": "",
-          "titel": "Sitzungseröffnung",
-          "drucksachen": [],
-          "status": "folgt"
-        },
-        {
-          "zeit": "09:00",
-          "top": "Epl 11",
-          "titel": "Arbeit und Soziales",
-          "drucksachen": [
-            "21/9062"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "10:45",
-          "top": "Epl 12",
-          "titel": "Verkehr",
-          "drucksachen": [
-            "21/9062"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "12:30",
-          "top": "Epl 32, 60",
-          "titel": "Bundesschuld, Allgemeine Finanzverwaltung",
-          "drucksachen": [
-            "21/9032",
-            "21/9060"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "12:35",
-          "top": "I",
-          "titel": "Haushaltsgesetz 2027 (2. Beratung), Finanzplan 2026 bis 2030",
-          "drucksachen": [
-            "21/9062",
-            "21/9063"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "12:40",
-          "top": "II, III",
-          "titel": "Haushaltsbegleitgesetz 2027, Haushaltsgesetz 2027 (3. Beratung)",
-          "drucksachen": [
-            "21/7860",
-            "21/8534",
-            "21/7300",
-            "21/7302",
-            "21/7650",
-            "21/9002",
-            "21/9008",
-            "21/9032",
-            "21/9060",
-            "21/9061",
-            "21/9062",
-            "21/9063"
-          ],
-          "status": "folgt"
-        },
-        {
-          "zeit": "14:55",
+          "zeit": "11:55",
           "top": "",
           "titel": "Sitzungsende",
           "drucksachen": [],

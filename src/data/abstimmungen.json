@@ -1,9 +1,280 @@
 {
-  "stand": "2026-11-16",
+  "stand": "2026-12-14",
   "quelle": "abgeordnetenwatch.de API v2",
   "lizenz": "CC0 1.0",
-  "anzahl": 94,
+  "anzahl": 99,
   "abstimmungen": [
+    {
+      "id": 6822,
+      "titel": "Reform der Pflegeversicherung ",
+      "datum": "2026-12-11",
+      "angenommen": true,
+      "themen": [
+        "Gesellschaftspolitik, soziale Gruppen",
+        "Gesundheit"
+      ],
+      "einleitung": "Der Bundestag hat eine Reform der Pflegeversicherung beschlossen. Mit dem sogenannten Pflegeneuordnungsgesetz (PDF) will die Bundesregierung die Finanzierung der Pflegeversicherung stabilisieren, die häusliche Pflege verbessern und Bürokratie abbauen.Zusätzliche Vorsorgeuntersuchungen für Menschen ab 60 Jahren sollen dazu beitragen, Pflegebedürftigkeit zu vermeiden oder hinauszuzögern. Zudem sollen Pflegebedürftige und ihre Angehörigen mehr Unterstützung bei der Organisation der Pflege zu Hause erhalten. Die Pflegeleistungen sollen flexibler genutzt werden können. Auch die Versorgung in Notfällen soll verbessert werden, etwa wenn pflegende Angehörige kurzfristig erkranken. Über eine digitale Plattform sollen Betroffene künftig einfacher Anträge stellen und Pflegeangebote finden können.Um die Ausgaben der Pflegeversicherung zu senken, soll der monatliche Entlastungsbetrag von 131 Euro für Menschen mit Pflegegrad 1 gestrichen werden. Dieser kann bislang beispielsweise für Hilfe im Haushalt genutzt werden. Zudem soll es schwieriger werden, einen Pflegegrad zu erhalten. Wer bereits einen Pflegegrad hat, soll diesen aufgrund der neuen Regeln jedoch nicht verlieren.Gleichzeitig sollen Menschen mit höheren Einkommen und Kinderlose höhere Beiträge zur Pflegeversicherung zahlen. Auch für bisher beitragsfrei mitversicherte Ehepartner:innen sollen ab 2028 mit bestimmten Ausnahmen Beiträge fällig werden. Arbeitgeber:innen sollen künftig auch für Minijobber:innen Beiträge zur Pflegeversicherung zahlen.Der Bundesrat hatte in seiner Stellungnahme (PDF) insbesondere die geplanten Kürzungen bei Pflegegrad 1 kritisiert. Auch Pflegeverbände hatten Änderungen gefordert. Der Gesundheitsausschuss hat den ursprünglichen Gesetzentwurf daraufhin an mehreren Stellen geändert (PDF). Wer bereits 2026 Anspruch auf den Entlastungsbetrag bei Pflegegrad 1 hatte, soll diesen bis Ende Juni 2028 behalten. Auch die Finanzierung einer Ersatzpflege, die pflegenden Angehörigen beispielsweise eine Auszeit ermöglicht, soll in begrenztem Umfang erhalten bleiben. Zudem soll das monatliche Pflegegeld für Menschen mit den Pflegegraden 2 bis 5 ab 2028 um neun Euro steigen.Der Gesetzentwurf wurde mit 305 Ja-Stimmen zu 269 Nein-Stimmen bei einer Enthaltung von Jan Dieren (SPD-Fraktion) angenommen.",
+      "drucksachen": [
+        "21/8869",
+        "21/9361",
+        "21/9687"
+      ],
+      "proFraktion": {
+        "spd": {
+          "yes": 109,
+          "no": 0,
+          "abstain": 1,
+          "no_show": 10
+        },
+        "cdu-csu": {
+          "yes": 196,
+          "no": 0,
+          "abstain": 0,
+          "no_show": 12
+        },
+        "afd": {
+          "yes": 0,
+          "no": 133,
+          "abstain": 0,
+          "no_show": 17
+        },
+        "linke": {
+          "yes": 0,
+          "no": 56,
+          "abstain": 0,
+          "no_show": 8
+        },
+        "gruene": {
+          "yes": 0,
+          "no": 78,
+          "abstain": 0,
+          "no_show": 7
+        },
+        "fraktionslos": {
+          "yes": 0,
+          "no": 2,
+          "abstain": 0,
+          "no_show": 1
+        }
+      },
+      "quelle": "https://api.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-der-pflegeversicherung"
+    },
+    {
+      "id": 6824,
+      "titel": "Reform des Erneuerbare-Energien-Gesetzes (EEG)",
+      "datum": "2026-12-10",
+      "angenommen": true,
+      "themen": [
+        "Energie",
+        "Öffentliche Finanzen, Steuern und Abgaben"
+      ],
+      "einleitung": "Der Bundestag hat sich auf eine Reform des Erneuerbare-Energien-Gesetzes (EEG) geeinigt. Mit dem Gesetzentwurf der Bundesregierung (PDF) sollen die Energiekosten langfristig gesenkt und die Stromversorgung gesichert werden. Außerdem sollen der Ausbau erneuerbarer Energien und der Ausbau der Stromnetze besser aufeinander abgestimmt werden. Eine Neuregelung ist notwendig, da die EU-Kommission die bisherige Förderung nur bis Ende 2026 genehmigt hat. Ohne eine Reform droht ab 2027 ein Förderstopp für neue Solaranlagen.Bis 2030 sollen weiterhin mindestens 80 Prozent des Stromverbrauchs in Deutschland durch erneuerbare Energien gedeckt werden. Die Förderung soll sich künftig stärker danach richten, wann Strom benötigt wird und wie hoch die Strompreise sind. Verdienen Betreiber:innen größerer geförderter Anlagen aufgrund hoher Strompreise besonders viel, sollen sie einen Teil dieser Einnahmen abgeben.Der Ausschuss für Wirtschaft und Energie hat den ursprünglichen Gesetzentwurf an mehreren Stellen geändert (PDF). Anders als von der Bundesregierung ursprünglich geplant, sollen Betreiber:innen neuer kleiner Solaranlagen auf Hausdächern weiterhin eine feste Vergütung für den Strom erhalten, den sie ins Netz einspeisen. Diese Vergütung soll für neue Anlagen schrittweise sinken. Zudem sollen Biogasanlagen stärker gefördert und der Ausbau von Windenergie in Süddeutschland besonders unterstützt werden.Die Bundesregierung rechnet für die zwischen 2027 und 2032 neu geförderten Anlagen mit Gesamtausgaben von rund 12,8 Milliarden Euro. Bis 2032 sollen die jährlichen Förderkosten für diese Anlagen auf rund 4,6 Milliarden Euro steigen. Die Finanzierung erfolgt aus dem Bundeshaushalt.Der Gesetzentwurf wurde in geänderter Fassung mit 307 Ja-Stimmen zu 194 Nein-Stimmen bei 77 Enthaltungen angenommen. Für den Gesetzentwurf sprachen sich die Abgeordneten aus den Fraktionen der CDU/CSU und SPD aus, dagegen stimmten die Abgeordneten aus den Fraktionen der AfD und Die Linke. Die Abgeordneten aus der Fraktion BÜNDNIS 90/DIE GRÜNEN enthielten sich.",
+      "drucksachen": [
+        "21/7867",
+        "21/9691"
+      ],
+      "proFraktion": {
+        "spd": {
+          "yes": 110,
+          "no": 0,
+          "abstain": 0,
+          "no_show": 10
+        },
+        "cdu-csu": {
+          "yes": 196,
+          "no": 0,
+          "abstain": 0,
+          "no_show": 12
+        },
+        "afd": {
+          "yes": 0,
+          "no": 136,
+          "abstain": 0,
+          "no_show": 14
+        },
+        "linke": {
+          "yes": 0,
+          "no": 57,
+          "abstain": 0,
+          "no_show": 7
+        },
+        "gruene": {
+          "yes": 0,
+          "no": 0,
+          "abstain": 76,
+          "no_show": 9
+        },
+        "fraktionslos": {
+          "yes": 1,
+          "no": 1,
+          "abstain": 1,
+          "no_show": 0
+        }
+      },
+      "quelle": "https://api.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-des-erneuerbare-energien-gesetzes-eeg"
+    },
+    {
+      "id": 6820,
+      "titel": "Einführung der Widerspruchslösung bei der Organspende",
+      "datum": "2026-12-09",
+      "angenommen": true,
+      "themen": [
+        "Gesundheit",
+        "Recht"
+      ],
+      "einleitung": "Der Bundestag hat die Einführung der Widerspruchslösung bei der Organspende beschlossen. Das bedeutet: Künftig gelten grundsätzlich alle Erwachsenen als mögliche Organspender:innen, sofern sie zu Lebzeiten nicht widersprochen haben. Mit dem fraktionsübergreifenden Gesetzentwurf (PDF), den 254 Abgeordnete aus den Fraktionen der CDU/CSU, SPD, Grünen und Linken gemeinsam eingebracht haben, soll die Zahl der Organspenden in Deutschland erhöht werden. Die neue Regelung soll zum 1. Januar 2030 in Kraft treten.Bislang ist eine Organspende nach dem Tod nur möglich, wenn die verstorbene Person zu Lebzeiten zugestimmt hat oder die Angehörigen auf Grundlage ihres mutmaßlichen Willens zustimmen. Mit der Widerspruchslösung soll sich das ändern: Künftig sollen alle Erwachsenen grundsätzlich als mögliche Organspender:innen gelten, sofern sie einer Organentnahme zu Lebzeiten nicht ausdrücklich widersprochen haben. Ein Widerspruch könnte beispielsweise im digitalen Organspende-Register oder in einem Organspendeausweis festgehalten werden.Angehörige sollen weiterhin befragt werden, ob ihnen eine Entscheidung der verstorbenen Person bekannt ist. Sie sollen jedoch grundsätzlich nicht mehr selbst über eine Organspende entscheiden dürfen. Ausnahmen sind unter anderem für Minderjährige und Menschen vorgesehen, die über einen längeren Zeitraum nicht in der Lage waren, eine selbstbestimmte Entscheidung zu treffen.Während sich die Befürworter:innen der Widerspruchslösung eine höhere Zahl an Organspenden und eine Entlastung der Angehörigen erhoffen, kritisieren Gegner:innen, dass eine fehlende Äußerung zur Organspende nicht als Zustimmung gewertet werden dürfe.Der Gesundheitsausschuss hat für den Gesetzentwurf zur Einführung der Widerspruchslösung keine Empfehlung zur Annahme oder Ablehnung ausgesprochen. Stattdessen sollen die Abgeordneten des Bundestages darüber entscheiden, ohne dass der Ausschuss eine konkrete Abstimmungsempfehlung abgibt. Dies geht aus der entsprechenden Beschlussempfehlung (PDF) hervor.Der fraktionsübergreifende Gesetzentwurf wurde mit 354 Stimmen angenommen. Es gab 212 Gegenstimmen, 14 Abgeordnete enthielten sich.",
+      "drucksachen": [
+        "21/7570",
+        "21/9225"
+      ],
+      "proFraktion": {
+        "spd": {
+          "yes": 99,
+          "no": 11,
+          "abstain": 1,
+          "no_show": 9
+        },
+        "cdu-csu": {
+          "yes": 151,
+          "no": 49,
+          "abstain": 0,
+          "no_show": 8
+        },
+        "afd": {
+          "yes": 4,
+          "no": 124,
+          "abstain": 2,
+          "no_show": 20
+        },
+        "linke": {
+          "yes": 42,
+          "no": 6,
+          "abstain": 10,
+          "no_show": 6
+        },
+        "gruene": {
+          "yes": 56,
+          "no": 22,
+          "abstain": 1,
+          "no_show": 6
+        },
+        "fraktionslos": {
+          "yes": 2,
+          "no": 0,
+          "abstain": 0,
+          "no_show": 1
+        }
+      },
+      "quelle": "https://api.abgeordnetenwatch.de/bundestag/21/abstimmungen/einfuehrung-der-widerspruchsloesung-bei-der-organspende"
+    },
+    {
+      "id": 6783,
+      "titel": "Bundeshaushalt 2027",
+      "datum": "2026-11-27",
+      "angenommen": true,
+      "themen": [
+        "Öffentliche Finanzen, Steuern und Abgaben",
+        "Staat und Verwaltung"
+      ],
+      "einleitung": "Der Bundestag hat den Haushalt für 2027 (PDF) beschlossen. Darin wird festgelegt, wie viel Geld der Bund im kommenden Jahr ausgeben und einnehmen will. Insgesamt sind Ausgaben von 555,94 Milliarden Euro geplant. Das sind 31,4 Milliarden Euro mehr als 2026. Für Investitionen, etwa in Infrastruktur und andere Projekte, sind 61,85 Milliarden Euro vorgesehen. Im Vorjahr waren es 58,35 Milliarden Euro. Gegenüber dem ursprünglichen Entwurf der Bundesregierung wurde dieser Betrag noch einmal um 5,58 Milliarden Euro erhöht.Um die geplanten Ausgaben zu finanzieren, will der Bund im Kernhaushalt 122,97 Milliarden Euro neue Schulden aufnehmen. Das sind rund 25 Milliarden Euro mehr als 2026. Begleitend zum Haushalt hat der Bundestag im Haushaltsbegleitgesetz beschlossen, die Stromsteuer 2027 auch für private Haushalte auf den europäischen Mindeststeuersatz zu senken. Zudem soll ab 2028 eine Zuckersteuer auf zuckerhaltige Getränke eingeführt werden.Der Haushaltsausschuss des Bundestages hat den ursprünglichen Gesetzentwurf an mehreren Stellen geändert und empfiehlt, den Haushalt in dieser überarbeiteten Fassung anzunehmen.Das Haushaltsgesetz 2027 wurde in der Schlussabstimmung mit 316 Ja-Stimmen zu 260 Nein-Stimmen angenommen. Neben den Abgeordneten der Fraktionen der AfD, BÜNDNIS 90/DIE GRÜNEN und Die Linke stimmten auch zwei Abgeordnete der CDU/CSU-Fraktion, Saskia Ludwig und Dieter Stier, dagegen. Enthaltungen gab es keine.",
+      "drucksachen": [
+        "21/7300",
+        "21/7860"
+      ],
+      "proFraktion": {
+        "spd": {
+          "yes": 112,
+          "no": 0,
+          "abstain": 0,
+          "no_show": 8
+        },
+        "cdu-csu": {
+          "yes": 203,
+          "no": 2,
+          "abstain": 0,
+          "no_show": 3
+        },
+        "afd": {
+          "yes": 0,
+          "no": 131,
+          "abstain": 0,
+          "no_show": 19
+        },
+        "linke": {
+          "yes": 0,
+          "no": 49,
+          "abstain": 0,
+          "no_show": 15
+        },
+        "gruene": {
+          "yes": 0,
+          "no": 77,
+          "abstain": 0,
+          "no_show": 8
+        },
+        "fraktionslos": {
+          "yes": 1,
+          "no": 1,
+          "abstain": 0,
+          "no_show": 1
+        }
+      },
+      "quelle": "https://api.abgeordnetenwatch.de/bundestag/21/abstimmungen/bundeshaushalt-2027"
+    },
+    {
+      "id": 6782,
+      "titel": "Etat des Kanzleramtes für 2027",
+      "datum": "2026-11-25",
+      "angenommen": true,
+      "themen": [
+        "Öffentliche Finanzen, Steuern und Abgaben",
+        "Staat und Verwaltung"
+      ],
+      "einleitung": "Im Rahmen der viertägigen Abschlussberatungen zum Bundeshaushalt 2027 (PDF) fand auch die Generaldebatte zur Politik der Bundesregierung statt. Namentlich abgestimmt wurde unter anderem über den Etat des Bundeskanzlers und des Bundeskanzleramts (Einzelplan 04). Dafür sind 2027 rund 5,38 Milliarden Euro vorgesehen. Das sind etwa 380 Millionen Euro mehr als 2026. Gegenüber dem ursprünglichen Regierungsentwurf wurde der Etat um rund 220 Millionen Euro erhöht.Deutlich mehr Geld soll der Bundesnachrichtendienst (BND) erhalten. Für ihn sind rund 1,85 Milliarden Euro vorgesehen, etwa 342 Millionen Euro mehr als im Vorjahr. Für den Bundeskanzler und das Bundeskanzleramt selbst sind rund 271,8 Millionen Euro eingeplant, davon 132,5 Millionen Euro für den Erweiterungsbau des Kanzleramts.Er soll rund 1,85 Milliarden Euro erhalten, etwa 342 Millionen Euro mehr als im Vorjahr. Für den Bundeskanzler und das Bundeskanzleramt selbst sind rund 271,8 Millionen Euro vorgesehen. Davon entfallen 132,5 Millionen Euro auf den Erweiterungsbau des Kanzleramts.Dem Staatsminister für Sport und Ehrenamt, Ronald Rauhe, stehen rund 398 Millionen Euro zur Verfügung. Davon sollen etwa 362 Millionen Euro in die Sportförderung fließen. Zusätzlich beschloss der Haushaltsausschuss weitere 333 Millionen Euro für die Sanierung kommunaler Sportstätten. Der Beauftragte der Bundesregierung für Kultur und Medien, Wolfram Weimer, soll rund 2,1 Milliarden Euro erhalten. Damit fällt sein Etat niedriger aus als 2026.Zu dem Einzelplan liegt eine Beschlussempfehlung (PDF) des Haushaltsausschusses vor, worin die Annahme empfohlen wird. Der Einzelplan zum Etat von Bundeskanzler und Bundeskanzleramt wurde entsprechend der Beschlussempfehlung mit 317 Ja-Stimmen zu 267 Nein-Stimmen angenommen. Enthaltungen gab es keine.",
+      "drucksachen": [
+        "21/7300",
+        "21/9062"
+      ],
+      "proFraktion": {
+        "spd": {
+          "yes": 112,
+          "no": 0,
+          "abstain": 0,
+          "no_show": 8
+        },
+        "cdu-csu": {
+          "yes": 204,
+          "no": 0,
+          "abstain": 0,
+          "no_show": 4
+        },
+        "afd": {
+          "yes": 0,
+          "no": 136,
+          "abstain": 0,
+          "no_show": 14
+        },
+        "linke": {
+          "yes": 0,
+          "no": 51,
+          "abstain": 0,
+          "no_show": 13
+        },
+        "gruene": {
+          "yes": 0,
+          "no": 78,
+          "abstain": 0,
+          "no_show": 7
+        },
+        "fraktionslos": {
+          "yes": 1,
+          "no": 2,
+          "abstain": 0,
+          "no_show": 0
+        }
+      },
+      "quelle": "https://api.abgeordnetenwatch.de/bundestag/21/abstimmungen/etat-des-kanzleramtes-fuer-2027"
+    },
     {
       "id": 6773,
       "titel": "Neue Befugnisse des Verfassungsschutzes begrenzen (Änderungsantrag)",
